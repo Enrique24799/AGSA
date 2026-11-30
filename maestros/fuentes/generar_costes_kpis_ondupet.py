@@ -88,26 +88,23 @@ def subtitulo(ws, fila, texto, col=1):
 
 # ---------------------------------------------------------------- parámetros
 PARAMS = [
-    ('Margen', 'Margen de contribución', 1000, '€/t', EUR,
+    ('Margen', 'Margen de contribución', 100, '€/t', EUR,
      'Valor de ejemplo: pon el vuestro. Valora las ventas perdidas (agotados y servicio) y la alternativa de paradas y '
      'cambios.'),
     ('CosteTransf', 'Coste de transformación', 350, '€/t', EUR,
      'En tu Excel aparecen 350 €/t (paradas) y 423 €/t (cambios): confirma cuál.'),
-    ('PctFijo', 'Parte fija del coste de transformación', 1, '%', PCT,
-     'Lo que se paga aunque el termo esté parado (personal, amortización, estructura). Quita la energía si va incluida.'),
+    ('PctFijo', 'Parte fija del coste de transformación', 0.9, '%', PCT,
+     'Lo que se paga aunque el termo esté parado (personal, amortización, estructura). Se excluye la energía'),
     ('CostePT', 'Coste del producto terminado en stock', 1800, '€/t', EUR,
      'Valor de ejemplo: material + transformación. Valora el exceso de stock.'),
-    ('CosteCapital', 'Coste de capital', 0.08, '%/año', PCT, 'Coste financiero de tener el stock inmovilizado.'),
-    ('CosteAlmacen', 'Almacenaje y obsolescencia', 0.07, '%/año', PCT, 'Espacio, manipulación y riesgo de no venderlo.'),
+    ('CosteCapital', 'Coste de capital', 0.05, '%/año', PCT, 'Coste financiero de tener el stock inmovilizado.'),
+    ('CosteAlmacen', 'Almacenaje y obsolescencia', 0.05, '%/año', PCT, 'Espacio, manipulación y riesgo de no venderlo.'),
     ('IdealCambios', 'Situación ideal de cambios', 'Mínimo mensual', 'lista', None,
      '«Mínimo mensual»: cada bloque, altura y calidad se fabrica una sola vez al mes en cada termo. «Cero»: cuentan todos '
      'los cambios.'),
-    ('HBloque', 'Duración de un cambio de bloque', 0.96, 'h', '0.00',
-     'Media de los partes: 970 h de cambio de molde ÷ 1.013 cambios. Tu supuesto anterior: 4 h.'),
-    ('HAltura', 'Duración de un cambio de altura', 0.64, 'h', '0.00',
-     'Media de los partes: 647 h de cambio de insertos ÷ 1.006 cambios. Tu supuesto anterior: 1 h.'),
-    ('HCalidad', 'Duración de un cambio de calidad', 0.30, 'h', '0.00',
-     'Media de los partes: 100 h de cambio de saca por calidad ÷ 336 cambios. Tu supuesto anterior: 1 h.'),
+    ('HBloque', 'Duración objetivo de un cambio de bloque', 4, 'h', '0.00', None),
+    ('HAltura', 'Duración objetivo de un cambio de altura', 1, 'h', '0.00', None),
+    ('HCalidad', 'Duración objetivo de un cambio de calidad', 1, 'h', '0.00', None),
     ('Tolerancia', 'Tolerancia de retraso', 0, 'días',
      '0', 'Un albarán cuenta como tarde si sale más de estos días después de la fecha de entrega.'),
 ]
@@ -172,9 +169,10 @@ CLASES_PARADA = [
      'extrusión. Se concentra entre junio y octubre de 2026.'),
     ('FALTAN CAJAS PARA EMBALAR', 'Sí', 'Material auxiliar comprado.'),
     ('FALTA ABS', 'Sí', 'Materia prima comprada.'),
-    ('OP-FALTA ABASTECIMIENTO CARRETILLERO', 'No', 'Aprovisionamiento a línea (liberación), no falta de material. Ponlo '
+    ('OP-FALTA ABASTECIMIENTO CARRETILLERO', 'Sí', 'Aprovisionamiento a línea (liberación), no falta de material. Ponlo '
      'en «Sí» si quieres contarlo aquí.'),
-    ('PP-ESPERA CAMBIO DE MOLDE//PEDIDO FALTA PERSONAL', 'No', 'Es personal en el cambio: se cuenta en la hoja Cambios.'),
+    ('PP-ESPERA CAMBIO DE MOLDE//PEDIDO FALTA PERSONAL', 'Sí', 'Espera de personal para el cambio. Se cuenta aquí; en '
+     'Cambios está en «No» para no contarla dos veces.'),
 ]
 
 
@@ -279,11 +277,8 @@ def hoja_paradas(wb, d):
 
 
 # ---------------------------------------------------------------- cambios
-ESPERAS_CAMBIO = [('PP-ESPERA CAMBIO DE MOLDE//PEDIDO FALTA PERSONAL', 'Sí'),
-                  ('AV-HERRAMIENTA O MOLDE NO LISTO EN ZONA CAMBIO', 'Sí')]
-REGISTRADAS = [('CAMBIO MOLDE', 'bloque'), ('CAMBIO MOLDE - NUEVA REFERENCIA', 'bloque'),
-               ('CAMBIO DE INSERTOS (ALTURA DE MOLDE)', 'altura'), ('CAMBIO DE PEDIDO- CAMBIO DE SACA POR CALIDAD', 'calidad'),
-               ('CAMBIO Nº DE PEDIDO//PADDING', 'otros'), ('PP-LIMPIEZA MOLINO CAMBIO', 'otros')]
+ESPERAS_CAMBIO = [('PP-ESPERA CAMBIO DE MOLDE//PEDIDO FALTA PERSONAL', 'No'),
+                  ('AV-HERRAMIENTA O MOLDE NO LISTO EN ZONA CAMBIO', 'No')]
 
 
 def hoja_cambios(wb, d):
@@ -356,18 +351,6 @@ def hoja_cambios(wb, d):
     nombre(wb, 'CambiosCoste', 'Cambios!$B$22')
     nombre(wb, 'CambiosAlt', 'Cambios!$B$23')
 
-    subtitulo(ws, 26, 'De dónde sale la duración de cada cambio (horas registradas en los partes)')
-    cabecera(ws, 27, 1, ['Clase de paro', 'Horas', 'Tipo', 'h por cambio real'])
-    reales = {'bloque': 'B7', 'altura': 'B8', 'calidad': 'B9'}
-    for i, (cl, tipo) in enumerate(REGISTRADAS):
-        r = 28 + i
-        celda(ws, r, 1, cl, wrap=True)
-        celda(ws, r, 2, round(sum(d['clases'][cl].values()), 1), H)
-        celda(ws, r, 3, tipo, centro=True)
-        celda(ws, r, 4, f'=B{r}/{reales[tipo]}' if tipo in reales else '—', '0.00', centro=tipo not in reales)
-    r = 28 + len(REGISTRADAS)
-    celda(ws, r, 1, 'Total registrado', bold=True)
-    celda(ws, r, 2, f'=SUM(B28:B{r - 1})', H, bold=True)
     ws.freeze_panes = 'A5'
 
 
@@ -567,7 +550,7 @@ def hoja_servicio(wb, d):
     c0 = 30
     c1 = c0 + len(clientes) - 1
     ws['B13'] = f'=SUM(J{c0}:J{c1})'
-    ws['B14'] = f'=SUM(K{c0}:K{c1})'
+    ws['B14'] = '=SUM(J7:J11)'
     for ref, fmt in (('B13', TN), ('B14', EUR)):
         ws[ref].number_format = fmt
         ws[ref].font = Font(name=F, size=9, bold=ref == 'B14')
@@ -576,7 +559,8 @@ def hoja_servicio(wb, d):
     nombre(wb, 'ServCoste', 'Servicio!$B$14')
 
     subtitulo(ws, 5, 'Por banda de servicio del cliente', col=4)
-    cabecera(ws, 6, 4, ['Servicio desde', 'hasta', '% de pérdida', 'Clientes', 't expedidas', 't en riesgo', 'Coste (€)'],
+    cabecera(ws, 6, 4, ['Servicio desde', 'hasta', '% de pérdida', 'Clientes', 't expedidas', 't en riesgo',
+                         'Margen Perdido (€)'],
              [11, 9, 11, 9, 12, 12, 13])
     nb = len(BANDAS)
     for i in range(nb):
@@ -588,8 +572,8 @@ def hoja_servicio(wb, d):
         cond = f'{rg("H")},">="&D{r},{rg("H")},"<"&E{r}'
         celda(ws, r, 7, f'=COUNTIFS({cond})', ENT)
         celda(ws, r, 8, f'=SUMIFS({rg("F")},{cond})', TN)
-        celda(ws, r, 9, f'=SUMIFS({rg("J")},{cond})', TN)
-        celda(ws, r, 10, f'=SUMIFS({rg("K")},{cond})', EUR)
+        celda(ws, r, 9, f'=H{r}*F{r}', TN)
+        celda(ws, r, 10, f'=I{r}*Margen', EUR)
 
     subtitulo(ws, 14, 'Días de retraso de los albaranes tarde (informativo)', col=4)
     cabecera(ws, 15, 4, ['Días de retraso', '', '', 'Albaranes', 't'])
@@ -687,7 +671,9 @@ def main(entrada, salida):
     hoja_agotados(wb, d)
     hoja_servicio(wb, d)
     hoja_resumen(wb)
-    orden = ['Resumen', 'Parámetros', 'Paradas', 'Cambios', 'Stock', 'Agotados', 'Servicio', 'Datos stock',
+    from reparto_hallazgos_ondupet import anadir
+    anadir(wb)
+    orden = ['Resumen', 'Reparto hallazgos', 'Parámetros', 'Paradas', 'Cambios', 'Stock', 'Agotados', 'Servicio', 'Datos stock',
              'Datos servicio']
     wb._sheets = [wb[n] for n in orden]
     wb.active = 0

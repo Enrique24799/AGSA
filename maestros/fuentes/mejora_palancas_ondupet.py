@@ -61,7 +61,7 @@ PALANCAS = [
     ('P2R-04', 'Promesa de fecha mediante CTP', 'HT-05', 0.50,
      'Con la fecha confirmada con temporales y capacidad libre se deja de prometer lo que no se puede cumplir.', ['ser']),
     ('P2R-05', 'Análisis de las excepciones', 'HT-06 · HT-15', 0.50,
-     'El agente de faltas y la sincronización de la bobina atacan la causa principal: en la mayoría de las esperas la '
+     'El agente de faltas, ampliado a la bobina, ataca la causa principal: en la mayoría de las esperas de bobina la '
      'extrusora estaba disponible.', ['par', 'ag2']),
     ('P2R-06', 'Programación estable y optimizada', 'HT-08 · HT-09 · HT-12', 0.30,
      'El optimizador de secuencia y las reglas de urgencias quitan cambios, pero el ideal «mínimo mensual» no se alcanza '

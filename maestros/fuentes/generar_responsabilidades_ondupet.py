@@ -73,7 +73,8 @@ RESP = [
      'órdenes planificadas creadas para las necesidades del horizonte', '', '', VP, 'Propuesta de Fabricación PT'),
     (NEC, 'Planificar el semielaborado para que esté disponible antes de que arranque la orden que lo consume',
      'orden con su semielaborado disponible al arrancar', 'Antes del arranque de la orden',
-     'En Ondupet es la bobina de extrusión para el termo: 688 h de espera en 12 meses.', VP,
+     'INT-05 avisa de cada orden que no va a tener su bobina a tiempo y propone el ajuste de extrusión. En Ondupet, '
+     '688 h de espera de bobina en 12 meses.', VP,
      'Agrupación de Necesidades y Propuesta de Fabricación ST'),
     (NEC, 'Resolver las faltas de materia prima y auxiliares que escala el agente',
      'falta cubierta con llegada anterior a la orden, u orden replanificada', 'Antes de la liberación de la orden',

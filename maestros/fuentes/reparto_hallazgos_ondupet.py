@@ -38,13 +38,13 @@ HALLAZGOS = [
 # (KPI, celda con su coste, fila de Resumen, [(hallazgo, %, por qué)]) en el orden de Resumen
 REPARTO = [
     ('Paradas por falta de material', 'ParadasCoste', 5, [
-        ('HT-06', 0.67, 'Bobinas (688 h): en el 72 % de las esperas la extrusora estaba disponible y lo que falla es la '
+        ('HT-06', 0.65, 'Bobinas (688 h): en el 72 % de las esperas la extrusora estaba disponible y lo que falla es la '
                         'cobertura de bobina frente al plan del termo. Más cajas, ABS y carretillero (100 h): falta de '
                         'material o de aprovisionamiento a línea.'),
-        ('HT-08', 0.14, 'Bobinas: el 15 % de las esperas cae dentro de un cambio o con la extrusora cambiando de pedido '
+        ('HT-08', 0.15, 'Bobinas: el 15 % de las esperas cae dentro de un cambio o con la extrusora cambiando de pedido '
                         '(secuencias de extrusión y termo sin sincronizar). Más el 25 % de la espera de cambio por falta '
                         'de personal, que se evita escalonando los cambios.'),
-        ('HT-03', 0.09, 'El 75 % de la espera de cambio por falta de personal (104 h): el cuello es el número de '
+        ('HT-03', 0.10, 'El 75 % de la espera de cambio por falta de personal (104 h): el cuello es el número de '
                         'maquinistas por turno.'),
         ('Fuera de P2R', 0.10, 'Bobinas: el 13 % de las esperas se debe a averías o fallos de la extrusora.'),
     ]),
@@ -71,9 +71,9 @@ REPARTO = [
         ('HT-11', 1.0, 'Se falló una entrega comprometida: seguimiento del servicio.'),
     ]),
     ('Servicio · venta futura perdida', 'ServCoste', 12, [
-        ('HT-11', 0.604, 'Kg servidos tarde aunque había stock y plazo: falló el seguimiento del pedido.'),
-        ('HT-01', 0.285, 'Kg de MTS servidos tarde porque no había stock el día antes de la fecha.'),
-        ('HT-05', 0.111, 'Kg servidos tarde porque se comprometió un plazo menor que el realizable (5 días en MTS y 21 '
+        ('HT-11', 0.60, 'Kg servidos tarde aunque había stock y plazo: falló el seguimiento del pedido.'),
+        ('HT-01', 0.25, 'Kg de MTS servidos tarde porque no había stock el día antes de la fecha.'),
+        ('HT-05', 0.15, 'Kg servidos tarde porque se comprometió un plazo menor que el realizable (5 días en MTS y 21 '
                          'en MTO).'),
         ('HT-09', 0.0, 'Pedidos desplazados por urgencias. No hay dato para separarlos: súbelo si quieres reconocer ese '
                        'efecto y baja HT-11.'),

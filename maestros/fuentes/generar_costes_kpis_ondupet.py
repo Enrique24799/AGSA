@@ -95,7 +95,7 @@ PARAMS = [
      'En tu Excel aparecen 350 €/t (paradas) y 423 €/t (cambios): confirma cuál.'),
     ('PctFijo', 'Parte fija del coste de transformación', 0.9, '%', PCT,
      'Lo que se paga aunque el termo esté parado (personal, amortización, estructura). Se excluye la energía'),
-    ('CostePT', 'Coste del producto terminado en stock', 1800, '€/t', EUR,
+    ('CostePT', 'Coste del producto terminado en stock', 500, '€/t', EUR,
      'Valor de ejemplo: material + transformación. Valora el exceso de stock.'),
     ('CosteCapital', 'Coste de capital', 0.05, '%/año', PCT, 'Coste financiero de tener el stock inmovilizado.'),
     ('CosteAlmacen', 'Almacenaje y obsolescencia', 0.05, '%/año', PCT, 'Espacio, manipulación y riesgo de no venderlo.'),
@@ -672,8 +672,10 @@ def main(entrada, salida):
     hoja_servicio(wb, d)
     hoja_resumen(wb)
     from reparto_hallazgos_ondupet import anadir
+    from mejora_palancas_ondupet import hoja_mejora
     anadir(wb)
-    orden = ['Resumen', 'Reparto hallazgos', 'Parámetros', 'Paradas', 'Cambios', 'Stock', 'Agotados', 'Servicio', 'Datos stock',
+    hoja_mejora(wb)
+    orden = ['Resumen', 'Reparto hallazgos', 'Mejora por palanca', 'Parámetros', 'Paradas', 'Cambios', 'Stock', 'Agotados', 'Servicio', 'Datos stock',
              'Datos servicio']
     wb._sheets = [wb[n] for n in orden]
     wb.active = 0

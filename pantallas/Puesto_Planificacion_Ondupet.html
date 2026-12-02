@@ -158,25 +158,33 @@ table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8
 th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--line); }
 td { padding: 7px 6px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
-td.num { text-align: right; }
+td.num, th.num { text-align: right; }
 .bar { height: 8px; border-radius: 99px; background: var(--line-2); overflow: hidden; margin-top: 6px; }
 .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--navy); }
 .kpi-big { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
 
-/* palancas */
-.pal { display: grid; grid-template-columns: minmax(170px, 1.2fr) minmax(0, 1.6fr) 120px; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line-2); align-items: center; }
-.pal:first-of-type { border-top: 0; }
-.pal .name { font-weight: 700; font-size: 13.5px; }
-.pal .kpi { font-size: 12.5px; color: var(--ink-2); }
-.track { position: relative; height: 10px; border-radius: 99px; background: var(--line-2); margin: 8px 0 4px; }
-.track .fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; background: var(--teal); }
-.track .goal { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
-.marks { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
-.eur { text-align: right; font-weight: 700; font-size: 15px; }
-.eur small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 1080px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; display: grid; gap: 2px; align-content: start; }
+.tile .lab { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.tile .per { font-size: 11px; color: var(--muted); }
+.tile .val { font-size: 28px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: 4px; }
+.tile .val small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.tile .obj { font-size: 12.5px; color: var(--ink-2); }
+.tile .obj b { color: var(--ink); }
+.tile .estado { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.tile .delta { font-size: 12px; font-weight: 600; }
+.d-bien { color: var(--green); } .d-mal { color: var(--red); } .d-igual { color: var(--muted); }
+.spark { width: 100%; height: auto; display: block; margin-top: 6px; overflow: visible; }
+.spark:focus { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--card); font-size: 11.5px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); display: none; z-index: 5; }
+.tile .pie { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.tile.pend .val { color: var(--muted); font-size: 20px; }
+.tabla-kpi { display: none; overflow-x: auto; }
+.tabla-kpi.on { display: block; }
 @media (max-width: 700px) {
-  .pal { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .eur { text-align: left; }
   h1 { font-size: 22px; }
   .li { grid-template-columns: 54px minmax(0, 1fr); }
   .li > :last-child { grid-column: 2; justify-self: start; }
@@ -208,7 +216,7 @@ td.num { text-align: right; }
     </div>
     <nav class="nav" aria-label="Secciones">
       <a href="#bandeja">Por decidir</a><a href="#programa">Programa y bobina</a><a href="#compromisos">Mis compromisos</a>
-      <a href="#prevision">Previsión</a><a href="#riesgo">Pedidos en riesgo</a><a href="#palancas">Cómo va P2R</a>
+      <a href="#prevision">Previsión</a><a href="#riesgo">Pedidos en riesgo</a><a href="#kpis">KPIs del mes</a>
     </nav>
   </section>
 
@@ -296,16 +304,18 @@ td.num { text-align: right; }
     </section>
   </div>
 
-  <!-- palancas -->
-  <section class="card pad" id="palancas">
+  <!-- KPIs -->
+  <section class="card pad" id="kpis">
     <div class="between">
-      <div><h2>Cómo va P2R en Ondupet</h2><div class="sub">KPI de cada palanca: base de 12 meses, dato del mes y objetivo</div></div>
-      <div style="text-align:right"><span class="kpi-big mono">152.174 €</span> <span class="sub">de ahorro objetivo al año</span></div>
+      <div><h2>Cómo vamos · KPIs del mes</h2>
+        <div class="sub">Dato del mes en curso frente al objetivo. El objetivo es el valor que queda con todas las mejoras previstas; la base son los 12 meses de nov-2025 a oct-2026.</div></div>
+      <button class="btn small" id="verTabla" aria-pressed="false">Ver como tabla</button>
     </div>
-    <div id="pal" style="margin-top:6px"></div>
+    <div class="kpis" id="kpiGrid"></div>
+    <div class="tabla-kpi" id="kpiTabla"></div>
   </section>
 
-  <div class="foot">Diseño de pantalla con datos de ejemplo. Las bases y los objetivos de los KPIs son los del Excel de coste por KPI (11/2025–10/2026).</div>
+  <div class="foot">Diseño de pantalla con datos de ejemplo. Las bases y los objetivos de los KPIs salen del Excel de coste por KPI (11/2025–10/2026); los datos mensuales son de ejemplo.</div>
 </div>
 
 <script>
@@ -425,14 +435,19 @@ const RIESGO = [
   ['61711', 'Agricultura', 'Vie 4', 'Bobina negra de E2', 'Nueva fecha: mar 8', 't-amber'],
   ['61695', 'Proteína', 'Mié 2', 'Urgencia anterior', 'Nueva fecha: jue 3', 't-amber'],
 ];
-// palancas: KPI, base, dato del mes, objetivo, ahorro objetivo; menor = mejor salvo «mas»
-const PAL = [
-  ['P2R-05 · Análisis de las excepciones', 'Paradas por falta de material', 'min/t', 5.34, 4.9, 3.60, 24462, false, 2],
-  ['P2R-06 · Programación estable y optimizada', 'Cambios por cada 100 t', '', 23.5, 22.8, 19.4, 79805, false, 1],
-  ['P2R-08 · Control del servicio', 'kg servidos a tiempo', '%', 65.9, 68.0, 74.1, 21320, true, 1],
-  ['P2R-04 · Promesa de fecha mediante CTP', 'kg servidos a tiempo', '%', 65.9, 68.0, 68.5, 6657, true, 1],
-  ['P2R-01 · Gestión de coberturas', 'Días de stock de PT', 'días', 18.4, 18.1, 15.5, 16110, false, 1],
-  ['P2R-02 · Plan de capacidad', 'Agotados por falta de capacidad', '% venta', 0.54, 0.50, 0.41, 3820, false, 2],
+// KPIs: serie mensual de julio a diciembre (diciembre = mes en curso, hasta hoy); mas = más es mejor
+const MESES = ['jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const KPIS = [
+  { nom: 'kg servidos a tiempo', uni: '%', d: 1, mas: true, base: 65.9, obj: 79.2, serie: [63.1, 61.8, 64.5, 66.2, 68.0, 70.4], pp: true },
+  { nom: 'Paradas por falta de material', uni: 'min/t', d: 2, mas: false, base: 5.34, obj: 3.23, serie: [6.80, 7.40, 6.10, 5.50, 4.90, 4.60] },
+  { nom: 'Cambios por cada 100 t', uni: '', d: 1, mas: false, base: 23.5, obj: 19.4, serie: [24.1, 23.8, 23.0, 23.6, 22.8, 22.1] },
+  { nom: 'Días de stock de PT', uni: 'días', d: 1, mas: false, base: 18.4, obj: 15.5, serie: [19.2, 18.9, 18.6, 18.3, 18.1, 17.6] },
+  { nom: 'Agotados', uni: '% de la venta', d: 2, mas: false, base: 1.23, obj: 0.87, serie: [1.38, 1.31, 1.19, 1.25, 1.12, 1.05], pp: true },
+  { nom: 'Precisión de la previsión', uni: '%', d: 0, mas: true, base: null, obj: 80, serie: [74, 75, 77, 76, 78, null], pp: true,
+    nota: 'Se calcula al cerrar el mes' },
+  { nom: 'Urgencias en la zona congelada', uni: 'por semana', d: 1, mas: false, base: null, obj: 2, serie: [null, null, null, 4.5, 3.8, 3.0],
+    nota: 'Se mide desde octubre' },
+  { nom: 'Saturación de los termos', uni: '%', pendiente: true, nota: 'Se medirá con ACC-03 (carga frente a capacidad)' },
 ];
 
 // ---------------------------------------------------------------- estado
@@ -583,17 +598,111 @@ function pintarTablas() {
   document.getElementById('triesgo').innerHTML = '<tr><th>Pedido</th><th>Fecha</th><th>Causa</th><th>Acción</th></tr>' +
     RIESGO.map(([p, s, f, c, a, cl]) => `<tr><td><b>${p}</b><div class="sub">${s}</div></td><td class="mono">${f}</td><td>${c}</td><td><span class="pill ${estado.riesgo ? 't-green' : cl}">${estado.riesgo ? (cl === 't-green' ? 'Recuperado' : 'Enviado a Mónica') : a}</span></td></tr>`).join('');
 }
-function pintarPalancas() {
-  document.getElementById('pal').innerHTML = PAL.map(([n, k, u, base, mes, obj, eur, mas, d]) => {
-    const avance = Math.max(0, Math.min(1, (mes - base) / (obj - base)));
-    return `<div class="pal">
-      <div><div class="name">${n}</div><div class="kpi">${k}${u ? ' · ' + u : ''}</div></div>
-      <div><div class="track"><div class="fill" style="width:${avance * 100}%"></div></div>
-        <div class="marks"><span>base ${fmt(base, d)}</span><span><b style="color:var(--ink)">este mes ${fmt(mes, d)}</b> · ${Math.round(avance * 100)} % del camino</span><span>objetivo ${fmt(obj, d)}</span></div></div>
-      <div class="eur mono">${fmt(eur, 0)} €<small>ahorro objetivo al año</small></div>
+const ultimo = sr => { for (let i = sr.length - 1; i >= 0; i--) if (sr[i] != null) return i; return -1; };
+function estadoKpi(k, v) {
+  const cumple = k.mas ? v >= k.obj : v <= k.obj;
+  if (cumple) return ['En objetivo', 't-green', '✓'];
+  if (k.base == null) return [k.mas ? 'Por debajo del objetivo' : 'Por encima del objetivo', 't-amber', '!'];
+  const avance = (v - k.base) / (k.obj - k.base);
+  return avance > 0 ? ['En camino', 't-amber', '↗'] : ['Peor que la base', 't-red', '✕'];
+}
+function spark(k, i0) {
+  const W = 240, Hh = 58, L = 6, R = 30, T = 8, B = 16;
+  const vals = k.serie.filter(v => v != null).concat([k.obj]);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
+  const x = i => L + i * (W - L - R) / (MESES.length - 1);
+  const y = v => T + (hi - v) / (hi - lo) * (Hh - T - B);
+  let path = '', abierto = false;
+  k.serie.forEach((v, i) => { if (v == null) { abierto = false; return; } path += (abierto ? ' L' : ' M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); abierto = true; });
+  const yo = y(k.obj).toFixed(1);
+  const zonas = MESES.map((m, i) => `<rect x="${(x(i) - (W - L - R) / 10).toFixed(1)}" y="0" width="${((W - L - R) / 5).toFixed(1)}" height="${Hh}" fill="transparent" data-i="${i}"/>`).join('');
+  return `<svg class="spark" viewBox="0 0 ${W} ${Hh}" tabindex="0" role="img" aria-label="${k.nom}: evolución de julio a ${MESES[i0]} frente al objetivo ${fmt(k.obj, k.d)}">
+    <line x1="${L}" x2="${W - R}" y1="${yo}" y2="${yo}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="${W - R + 4}" y="${(+yo + 3.5).toFixed(1)}" font-size="10" fill="var(--ink-2)">obj.</text>
+    <path d="${path}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(i0).toFixed(1)}" cy="${y(k.serie[i0]).toFixed(1)}" r="4" fill="var(--navy)" stroke="var(--card)" stroke-width="2"/>
+    <line class="cross" x1="0" x2="0" y1="${T - 4}" y2="${Hh - B}" stroke="var(--line)" stroke-width="1" visibility="hidden"/>
+    <circle class="hov" r="3.5" fill="var(--ink)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>
+    <text x="${L}" y="${Hh - 3}" font-size="10" fill="var(--muted)">${MESES[0]}</text>
+    <text x="${W - R}" y="${Hh - 3}" font-size="10" fill="var(--muted)" text-anchor="end">${MESES[MESES.length - 1]}</text>
+    ${zonas}
+  </svg>`;
+}
+function pintarKpis() {
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = KPIS.map((k, n) => {
+    if (k.pendiente) return `<div class="tile pend"><div class="lab">${k.nom}</div><div class="val">Sin dato todavía</div>
+      <div class="obj">${k.nota}</div><div class="estado"><span class="pill t-grey">Pendiente</span></div></div>`;
+    const i0 = ultimo(k.serie), v = k.serie[i0];
+    const prev = k.serie.slice(0, i0).filter(x => x != null).pop();
+    const [txt, cls, ico] = estadoKpi(k, v);
+    let delta = '';
+    if (prev != null) {
+      const dv = v - prev, mejor = k.mas ? dv > 0 : dv < 0;
+      const c = Math.abs(dv) < 1e-9 ? 'd-igual' : mejor ? 'd-bien' : 'd-mal';
+      delta = `<span class="delta ${c}">${dv > 0 ? '+' : dv < 0 ? '−' : ''}${fmt(Math.abs(dv), k.d)}${k.pp ? ' pp' : ''} vs ${MESES[i0 - 1]}</span>`;
+    }
+    const per = i0 === MESES.length - 1 ? 'Diciembre, hasta hoy' : `Último dato: ${MESES[i0]}${k.nota ? ' · ' + k.nota.toLowerCase() : ''}`;
+    const avance = k.base != null ? `base ${fmt(k.base, k.d)} · ${Math.round(Math.max(0, Math.min(1, (v - k.base) / (k.obj - k.base))) * 100)} % del camino al objetivo` : (k.nota && i0 === MESES.length - 1 ? k.nota : 'sin base de 12 meses');
+    return `<div class="tile" data-k="${n}">
+      <div class="lab">${k.nom}</div><div class="per">${per}</div>
+      <div class="val mono">${fmt(v, k.d)}<small>${k.uni}</small></div>
+      <div class="obj">Objetivo <b class="mono">${fmt(k.obj, k.d)}${k.uni ? ' ' + k.uni : ''}</b></div>
+      <div class="estado"><span class="pill ${cls}">${ico} ${txt}</span>${delta}</div>
+      ${spark(k, i0)}
+      <div class="pie">${avance}</div>
+      <div class="tip"></div>
     </div>`;
   }).join('');
+  grid.querySelectorAll('.tile[data-k]').forEach(t => {
+    const k = KPIS[+t.dataset.k], svg = t.querySelector('svg'), tip = t.querySelector('.tip');
+    const cross = svg.querySelector('.cross'), hov = svg.querySelector('.hov');
+    let sel = ultimo(k.serie);
+    const mostrar = i => {
+      const v = k.serie[i];
+      if (v == null) { ocultar(); return; }
+      const r = svg.querySelector(`rect[data-i="${i}"]`), box = svg.getBoundingClientRect(), tb = t.getBoundingClientRect();
+      const sx = box.width / svg.viewBox.baseVal.width;
+      const cx = (+r.getAttribute('x') + +r.getAttribute('width') / 2);
+      cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+      const W = 240, Hh = 58, T = 8, B = 16;
+      const vals = k.serie.filter(x => x != null).concat([k.obj]);
+      let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
+      const cy = T + (hi - v) / (hi - lo) * (Hh - T - B);
+      hov.setAttribute('cx', cx); hov.setAttribute('cy', cy); hov.setAttribute('visibility', 'visible');
+      tip.textContent = `${MESES[i]}${i === MESES.length - 1 ? ' (hasta hoy)' : ''} · ${fmt(v, k.d)} ${k.uni}`;
+      tip.style.left = (box.left - tb.left + cx * sx) + 'px';
+      tip.style.top = (box.top - tb.top + cy * sx - 8) + 'px';
+      tip.style.display = 'block';
+    };
+    const ocultar = () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); hov.setAttribute('visibility', 'hidden'); };
+    svg.querySelectorAll('rect[data-i]').forEach(r => r.addEventListener('mouseenter', () => { sel = +r.dataset.i; mostrar(sel); }));
+    svg.addEventListener('mouseleave', ocultar);
+    svg.addEventListener('blur', ocultar);
+    svg.addEventListener('focus', () => mostrar(sel));
+    svg.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      let i = sel;
+      do { i += e.key === 'ArrowRight' ? 1 : -1; } while (i >= 0 && i < MESES.length && k.serie[i] == null);
+      if (i >= 0 && i < MESES.length) { sel = i; mostrar(sel); }
+    });
+  });
+  // vista de tabla
+  const cab = '<tr><th>KPI</th>' + MESES.map((m, i) => `<th class="num">${m}${i === MESES.length - 1 ? ' (hasta hoy)' : ''}</th>`).join('') + '<th class="num">Base</th><th class="num">Objetivo</th><th>Estado</th></tr>';
+  const filas = KPIS.filter(k => !k.pendiente).map(k => {
+    const i0 = ultimo(k.serie), [txt, cls, ico] = estadoKpi(k, k.serie[i0]);
+    return `<tr><td><b>${k.nom}</b><div class="sub">${k.uni}</div></td>` + k.serie.map(v => `<td class="num mono">${v == null ? '—' : fmt(v, k.d)}</td>`).join('') +
+      `<td class="num mono">${k.base == null ? '—' : fmt(k.base, k.d)}</td><td class="num mono">${fmt(k.obj, k.d)}</td><td><span class="pill ${cls}">${ico} ${txt}</span></td></tr>`;
+  }).join('');
+  document.getElementById('kpiTabla').innerHTML = `<table>${cab}${filas}</table>`;
 }
+document.getElementById('verTabla').onclick = e => {
+  const on = document.getElementById('kpiTabla').classList.toggle('on');
+  document.getElementById('kpiGrid').style.display = on ? 'none' : '';
+  e.target.textContent = on ? 'Ver fichas' : 'Ver como tabla';
+  e.target.setAttribute('aria-pressed', on);
+};
 
 function pintarTodo() { pintarResumen(); pintarChips(); pintarItems(); pintarGantt(); pintarTablas(); }
 document.getElementById('empezar').onclick = () => {
@@ -606,7 +715,7 @@ document.getElementById('empezar').onclick = () => {
 document.getElementById('recuperar').onclick = () => { estado.hechos.s1 = ITEMS.find(i => i.id === 's1').acts[0][2]; aplicarEfecto('riesgo'); pintarTodo(); };
 document.getElementById('aMonica').onclick = document.getElementById('recuperar').onclick;
 document.getElementById('pubS50').onclick = () => { document.getElementById('pubS50').textContent = 'Programa S50 publicado ✓'; COMPROMISOS[4][3] = ['Hecho', 't-green']; pintarCompromisos(); };
-pintarCompromisos(); pintarPalancas(); pintarTodo();
+pintarCompromisos(); pintarKpis(); pintarTodo();
 </script>
 </body>
 </html>

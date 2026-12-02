@@ -49,48 +49,53 @@
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
 .wrap { max-width: 1440px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); min-width: 0; }
 .pad { padding: 16px 18px; }
 h1 { font-size: 26px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -.01em; }
 h1 em { font-style: normal; color: var(--accent); }
 h2 { font-size: 16px; margin: 0; font-weight: 700; }
+h3.ptitle { font-size: 14.5px; margin: 0; font-weight: 700; }
 .sub { color: var(--muted); font-size: 12px; font-weight: 500; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 9px; padding: 7px 12px; font-weight: 600; font-size: 13px; }
-.btn:hover { border-color: var(--muted); }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
 .btn.primary { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
 .btn.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
 .pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
-.count { min-width: 22px; height: 22px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; padding: 0 6px; }
+td .pill, .pill.wrap { white-space: normal; }
+.count { min-width: 20px; height: 20px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--red); color: #fff; font-size: 11.5px; font-weight: 700; padding: 0 6px; }
+.count.zero { background: var(--line-2); color: var(--muted); }
 .t-red { color: var(--red); background: var(--red-bg); } .t-orange { color: var(--orange); background: var(--orange-bg); }
 .t-purple { color: var(--purple); background: var(--purple-bg); } .t-blue { color: var(--blue); background: var(--blue-bg); }
 .t-teal { color: var(--teal); background: var(--teal-bg); } .t-amber { color: var(--amber); background: var(--amber-bg); }
 .t-green { color: var(--green); background: var(--green-bg); } .t-grey { color: var(--ink-2); background: var(--line-2); }
 .mono { font-variant-numeric: tabular-nums; }
-td .pill, .pill.wrap { white-space: normal; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.empty { color: var(--muted); padding: 16px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; }
 
-/* cabecera */
+/* cabecera y pestañas */
 .hero { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .hero p { margin: 4px 0 0; color: var(--ink-2); }
 .hero b { color: var(--ink); }
-.nav { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
-.nav a { color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 12.5px; padding: 5px 10px; border-radius: 8px; background: var(--line-2); }
-.nav a:hover { color: var(--ink); }
 .iconbtn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; position: relative; color: var(--ink); }
 .iconbtn .count { position: absolute; top: -7px; right: -7px; height: 18px; min-width: 18px; font-size: 10.5px; background: var(--accent); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; margin-top: 14px; padding-bottom: 2px; scrollbar-width: thin; }
+.tab { border: 1px solid transparent; background: var(--line-2); color: var(--ink-2); border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--navy); color: var(--navy-ink); }
+.tab[aria-selected="true"] .count.zero { background: rgba(255,255,255,.2); color: var(--navy-ink); }
 
-.grid-top { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.stack { display: grid; gap: 16px; }
-@media (max-width: 1080px) { .grid-top, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+/* rejillas */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.fase-blk { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.panels .full { grid-column: 1 / -1; }
+@media (max-width: 1080px) { .grid-2, .fase-blk, .panels { grid-template-columns: minmax(0, 1fr); } }
 
-/* bandeja */
-.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
-.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink-2); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
-.chip[aria-pressed="true"] { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
-.items { display: grid; gap: 10px; margin-top: 10px; }
+/* alertas */
+.items { display: grid; gap: 10px; }
 .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 16px; position: relative; background: var(--card); }
 .item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c, var(--line)); }
 .item.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -98,22 +103,20 @@ td .pill, .pill.wrap { white-space: normal; }
 .item h3 { font-size: 14.5px; margin: 6px 0 3px; font-weight: 700; }
 .item .ctx { color: var(--ink-2); margin: 0; font-size: 13px; }
 .item .prop { margin: 8px 0 0; padding: 8px 10px; border-radius: 9px; background: var(--line-2); font-size: 13px; }
-.item .prop b { font-weight: 700; }
 .item .imp { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .item .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
-.item .plazo { font-size: 12px; font-weight: 600; }
 .item.done { opacity: .72; }
 .item.done .prop, .item.done .imp, .item.done .ctx { display: none; }
 .item .result { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--green); }
-.empty { color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
 
-/* listas laterales */
+/* listas */
 .list { display: grid; margin-top: 8px; }
-.li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); align-items: start; }
+.li { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); align-items: start; }
 .li:first-child { border-top: 0; }
 .li .when { font-size: 12px; font-weight: 700; color: var(--ink-2); line-height: 1.25; }
 .li .what { font-size: 13px; font-weight: 600; }
 .li .note { font-size: 12px; color: var(--muted); }
+.li button.lnk { border: 0; background: none; padding: 0; color: var(--blue); font-size: 12px; font-weight: 600; }
 .conv { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); }
 .conv:first-child { border-top: 0; }
 .avatar { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--blue-bg); color: var(--blue); }
@@ -121,6 +124,35 @@ td .pill, .pill.wrap { white-space: normal; }
 .conv .who { font-size: 12.5px; font-weight: 700; }
 .conv .msg { font-size: 13px; color: var(--ink-2); }
 .conv .link { font-size: 11.5px; color: var(--muted); }
+
+/* tablas */
+.tscroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 6px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 6px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; }
+tr.tu td { background: var(--line-2); }
+.bar { height: 8px; border-radius: 99px; background: var(--line-2); overflow: hidden; margin-top: 6px; }
+.bar > i { display: block; height: 100%; border-radius: 99px; background: var(--navy); }
+.big { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+
+/* pasos del ciclo */
+.steps { display: grid; gap: 0; margin-top: 10px; }
+.step { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; position: relative; }
+.step .dot { width: 12px; height: 12px; border-radius: 99px; border: 2px solid var(--navy); background: var(--card); margin-top: 3px; z-index: 1; }
+.step.hecho .dot { background: var(--navy); }
+.step:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 22px; bottom: -6px; width: 2px; background: var(--line); }
+.step .what { font-weight: 600; font-size: 13px; }
+.step .note { font-size: 12px; color: var(--muted); }
+
+/* mapa de carga */
+.heat td.c { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; border: 2px solid var(--card); border-radius: 6px; }
+/* barras horizontales */
+.hb { display: grid; grid-template-columns: 150px minmax(0, 1fr) 34px; gap: 10px; align-items: center; padding: 5px 0; font-size: 12.5px; }
+.hb .tr { height: 12px; border-radius: 0 4px 4px 0; background: var(--line-2); position: relative; }
+.hb .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--navy); border-radius: 0 4px 4px 0; }
+.hb .tr i.gris { background: var(--muted); }
 
 /* programa */
 .gantt-scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
@@ -146,57 +178,43 @@ td .pill, .pill.wrap { white-space: normal; }
 .blk.averia { background: repeating-linear-gradient(135deg, var(--red-bg) 0 4px, transparent 4px 8px); border: 1px solid var(--red); color: var(--red); font-weight: 700; }
 .blk.sinturno { background: repeating-linear-gradient(90deg, var(--line-2) 0 4px, transparent 4px 8px); border: 1px dashed var(--line); color: var(--muted); }
 .blk.prop { border: 1.5px dashed var(--orange); background: var(--g-prop); }
-.blk .dot { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 4px; vertical-align: 0; }
+.blk .dot { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 4px; }
 .blk.falta { box-shadow: inset 0 0 0 2px var(--red); }
 .blk.riesgo { box-shadow: inset 0 0 0 2px var(--amber); }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--ink-2); align-items: center; }
 .sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
-.detail { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--line-2); font-size: 13px; min-height: 40px; }
-
-/* tablas compactas */
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 6px 6px; border-bottom: 1px solid var(--line); }
-td { padding: 7px 6px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
-tr:last-child td { border-bottom: 0; }
-td.num, th.num { text-align: right; }
-.bar { height: 8px; border-radius: 99px; background: var(--line-2); overflow: hidden; margin-top: 6px; }
-.bar > i { display: block; height: 100%; border-radius: 99px; background: var(--navy); }
-.kpi-big { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.detail { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--line-2); font-size: 13px; }
 
 /* KPIs */
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-@media (max-width: 1080px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .kpis { grid-template-columns: minmax(0, 1fr); } }
-.tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; display: grid; gap: 2px; align-content: start; }
+.kpi-col { display: grid; gap: 10px; align-content: start; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; display: grid; gap: 2px; align-content: start; background: var(--card); }
 .tile .lab { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .tile .per { font-size: 11px; color: var(--muted); }
-.tile .val { font-size: 28px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: 4px; }
+.tile .val { font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: 4px; }
 .tile .val small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 .tile .obj { font-size: 12.5px; color: var(--ink-2); }
 .tile .obj b { color: var(--ink); }
 .tile .estado { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
 .tile .delta { font-size: 12px; font-weight: 600; }
 .d-bien { color: var(--green); } .d-mal { color: var(--red); } .d-igual { color: var(--muted); }
-.spark { width: 100%; height: auto; display: block; margin-top: 6px; overflow: visible; }
+.spark { width: 100%; max-width: 340px; height: auto; display: block; margin-top: 6px; overflow: visible; }
 .spark:focus { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 6px; }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--card); font-size: 11.5px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); display: none; z-index: 5; }
 .tile .pie { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.tile.pend .val { color: var(--muted); font-size: 20px; }
-.tabla-kpi { display: none; overflow-x: auto; }
-.tabla-kpi.on { display: block; }
+.tile.pend .val { color: var(--muted); font-size: 18px; }
+
 @media (max-width: 700px) {
   h1 { font-size: 22px; }
-  .li { grid-template-columns: 54px minmax(0, 1fr); }
+  .li { grid-template-columns: 58px minmax(0, 1fr); }
   .li > :last-child { grid-column: 2; justify-self: start; }
+  .hb { grid-template-columns: 110px minmax(0, 1fr) 30px; }
 }
 .foot { color: var(--muted); font-size: 11.5px; text-align: center; padding: 4px 0 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <!-- cabecera -->
-  <section class="card pad" id="hoy">
+  <header class="card pad">
     <div class="hero">
       <div>
         <h1>¡Buenos días, <em>Victoriano</em>!</h1>
@@ -204,174 +222,140 @@ td.num, th.num { text-align: right; }
       </div>
       <div class="row">
         <button class="btn primary" id="empezar">Empezar por lo primero →</button>
-        <button class="btn" onclick="location.hash='programa'">Programa de la semana</button>
         <button class="iconbtn" title="Avisos" aria-label="Avisos">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
         </button>
-        <button class="iconbtn" title="Conversaciones" aria-label="Conversaciones" onclick="location.hash='conversaciones'">
+        <button class="iconbtn" title="Conversaciones" aria-label="Conversaciones" id="btnConv">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
           <span class="count">5</span>
         </button>
       </div>
     </div>
-    <nav class="nav" aria-label="Secciones">
-      <a href="#bandeja">Por decidir</a><a href="#programa">Programa y bobina</a><a href="#compromisos">Mis compromisos</a>
-      <a href="#prevision">Previsión</a><a href="#riesgo">Pedidos en riesgo</a><a href="#kpis">KPIs del mes</a>
-    </nav>
-  </section>
+    <nav class="tabs" role="tablist" aria-label="Pestañas" id="tabs"></nav>
+  </header>
 
-  <div class="grid-top">
-    <!-- bandeja -->
-    <section class="card pad" id="bandeja">
-      <div class="between">
-        <div class="row"><h2>Por decidir hoy</h2><span class="sub">lo que te proponen los agentes y el equipo</span><span class="count" id="nPend"></span></div>
-        <span class="sub">ordenado por plazo</span>
-      </div>
-      <div class="chips" id="chips"></div>
-      <div class="items" id="items"></div>
-    </section>
+  <main id="contenido" class="stack"></main>
 
-    <div class="stack">
-      <!-- compromisos -->
-      <section class="card pad" id="compromisos">
-        <div class="between"><h2>Mis compromisos</h2><span class="sub">15 responsabilidades · 0 vencidas</span></div>
-        <div class="list" id="comp"></div>
-      </section>
-      <!-- conversaciones -->
-      <section class="card pad" id="conversaciones">
-        <div class="between"><h2>Conversaciones</h2><span class="sub">equipo y agentes</span></div>
-        <div class="list" id="conv"></div>
-      </section>
-    </div>
-  </div>
-
-  <!-- programa -->
-  <section class="card pad" id="programa">
-    <div class="between">
-      <div>
-        <h2>Programa · extrusoras y termos</h2>
-        <div class="sub">Hoy martes 1 a viernes 4 de diciembre, 06:00 · zona congelada: 48 h · la secuencia de extrusión va encadenada a la de los termos (ACC-12)</div>
-      </div>
-      <div class="row">
-        <span class="pill t-teal wrap">ACC-12: la propuesta de la semana 50 tiene 3 cambios menos</span>
-        <button class="btn small">Ver propuesta S50</button>
-        <button class="btn small primary" id="pubS50">Publicar programa S50</button>
-      </div>
-    </div>
-    <div class="gantt-scroll"><div class="gantt" id="gantt"></div></div>
-    <div class="legend">
-      <span><i class="sw" style="background:var(--g-c500)"></i>Cesta 500 g</span>
-      <span><i class="sw" style="background:var(--g-c250)"></i>Cesta 250 g</span>
-      <span><i class="sw" style="background:var(--g-band)"></i>Bandeja 2C</span>
-      <span><i class="sw" style="background:var(--g-tarr)"></i>Tarrina</span>
-      <span><i class="sw" style="background:var(--g-cristal)"></i>Bobina cristal</span>
-      <span><i class="sw" style="background:var(--g-negro)"></i>Bobina negro</span>
-      <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 7px)"></i>Cambio</span>
-      <span><i class="sw" style="border:1.5px dashed var(--orange);background:var(--g-prop)"></i>Propuesta pendiente</span>
-      <span><span class="pill t-green">bobina lista</span> <span class="pill t-amber">en riesgo</span> <span class="pill t-red">sin bobina</span></span>
-    </div>
-    <div class="detail" id="detalle">Pulsa una orden para ver su detalle: pedido, bobina y qué la alimenta.</div>
-  </section>
-
-  <div class="grid-3">
-    <!-- bobina y material -->
-    <section class="card pad" id="bobina">
-      <div class="between"><h2>Bobina y material · 72 h</h2><span class="pill t-purple">INT-05</span></div>
-      <div class="sub">Cobertura de cada orden del termo y faltas de materia prima y auxiliares</div>
-      <table id="tbob"></table>
-    </section>
-    <!-- previsión -->
-    <section class="card pad" id="prevision">
-      <div class="between"><h2>Previsión de enero</h2><span class="pill t-purple">INT-01 · ACC-01</span></div>
-      <div class="sub">Cierre el jueves 3 · reunión de consenso el miércoles 2 a las 10:00</div>
-      <div style="margin-top:12px" class="between"><span class="kpi-big mono">142 / 148</span><span class="sub">materiales cargados por Comercial</span></div>
-      <div class="bar"><i style="width:96%"></i></div>
-      <table>
-        <tr><th>Indicador de noviembre</th><th class="num">Dato</th><th class="num">Umbral</th></tr>
-        <tr><td>Precisión (1 − WMAPE)</td><td class="num mono">78 %</td><td class="num mono">80 %</td></tr>
-        <tr><td>Sesgo</td><td class="num mono">+6 %</td><td class="num mono">±5 %</td></tr>
-        <tr><td>Familias fuera de umbral</td><td class="num mono">3</td><td class="num mono">0</td></tr>
-        <tr><td>Cambios después del cierre</td><td class="num mono">1 pendiente</td><td class="num mono">—</td></tr>
-        <tr><td>Agotados registrados (ACC-02)</td><td class="num mono">7</td><td class="num mono">—</td></tr>
-      </table>
-    </section>
-    <!-- pedidos en riesgo -->
-    <section class="card pad" id="riesgo">
-      <div class="between"><h2>Pedidos en riesgo</h2><span class="pill t-amber">ACC-11</span></div>
-      <div class="sub">Pedidos que van a llegar tarde a su fecha confirmada esta semana</div>
-      <table id="triesgo"></table>
-      <div class="row" style="margin-top:10px"><button class="btn small" id="recuperar">Recuperar los 2</button><button class="btn small" id="aMonica">Pasar 3 a Mónica para avisar</button></div>
-    </section>
-  </div>
-
-  <!-- KPIs -->
-  <section class="card pad" id="kpis">
-    <div class="between">
-      <div><h2>Cómo vamos · KPIs del mes</h2>
-        <div class="sub">Dato del mes en curso frente al objetivo. El objetivo es el valor que queda con todas las mejoras previstas; la base son los 12 meses de nov-2025 a oct-2026.</div></div>
-      <button class="btn small" id="verTabla" aria-pressed="false">Ver como tabla</button>
-    </div>
-    <div class="kpis" id="kpiGrid"></div>
-    <div class="tabla-kpi" id="kpiTabla"></div>
-  </section>
-
-  <div class="foot">Diseño de pantalla con datos de ejemplo. Las bases y los objetivos de los KPIs salen del Excel de coste por KPI (11/2025–10/2026); los datos mensuales son de ejemplo.</div>
+  <div class="foot">Diseño de pantalla con datos de ejemplo. Las bases y los objetivos de los KPIs salen del Excel de coste por KPI (11/2025–10/2026).</div>
 </div>
 
 <script>
-// ---------------------------------------------------------------- datos de ejemplo
+// ================================================================ datos de ejemplo
+const FASES = [
+  { id: 'prev', nom: 'Previsión', largo: 'Demanda y previsión', que: 'Qué se va a vender: la previsión se carga, se consensúa y se cierra cada mes.' },
+  { id: 'plan', nom: 'Plan maestro', largo: 'S&OP y Plan Maestro', que: 'Qué cabe y cuándo: capacidad, turnos, temporales, stock por segmento y fechas de los pedidos.' },
+  { id: 'nec', nom: 'Necesidades', largo: 'Necesidades de Fabricación y MRP', que: 'Qué hace falta para fabricar: órdenes de producto terminado, bobina y materia prima.' },
+  { id: 'prog', nom: 'Programación', largo: 'Programación', que: 'En qué orden se fabrica: secuencia de termos y extrusoras, urgencias y cambios.' },
+  { id: 'lib', nom: 'Liberación', largo: 'Liberación', que: 'Que cada orden arranque con todo: bobina, material, molde y personas.' },
+  { id: 'seg', nom: 'Seguimiento', largo: 'Seguimiento y Control', que: 'Cómo se está sirviendo: pedidos en riesgo, atrasos y su causa, y calidad del dato.' },
+];
+const YO = 'Victoriano Pérez';
+// responsabilidades de P2R (R01–R30): fase, código, compromiso, responsable, situación esta semana
+const RESP = [
+  ['prev', 'R01', 'Cargar la previsión del mes en curso y los tres siguientes antes del cierre', 'Manuel Jesús Trinidad', '142 de 148 materiales'],
+  ['prev', 'R02', 'Cerrar la previsión del mes en el día de cierre', YO, 'Jueves 3'],
+  ['prev', 'R03', 'Aprobar o rechazar cada cambio de previsión tras el cierre', YO, '1 pendiente'],
+  ['prev', 'R04', 'Resolver las desviaciones que detecta el agente', YO, '3 por revisar'],
+  ['prev', 'R05', 'Celebrar la reunión de consenso y cerrar su acta', YO, 'Miércoles 2, 10:00'],
+  ['prev', 'R06', 'Decidir la previsión cuando no hay acuerdo', 'Fernando Tolosa', 'Sin casos'],
+  ['prev', 'R07', 'Registrar cada agotado y pedido rechazado con su motivo', 'Mónica Gordillo', '5 registrados'],
+  ['plan', 'R08', 'Publicar los temporales de cada familia con la previsión cerrada', YO, 'Jueves 3 (ACC-05)'],
+  ['plan', 'R09', 'Presentar la carga frente a la capacidad con una propuesta de turnos', YO, 'Lunes 7'],
+  ['plan', 'R10', 'Decidir los turnos y el reparto de carga del mes siguiente', 'Manuel Castro', 'Lunes 7'],
+  ['plan', 'R11', 'Decidir qué se hace con el stock sin rotación', 'Manuel Jesús Trinidad', '12 referencias'],
+  ['plan', 'R12', 'Recalcular ABC/XYZ y la estrategia de cada material', YO, '31 de diciembre'],
+  ['plan', 'R13', 'Validar la fecha viable que propone el agente para cada pedido nuevo', YO, '14 hoy'],
+  ['plan', 'R14', 'Confirmar al cliente la fecha de entrega de cada pedido nuevo', 'Mónica Gordillo', '11 por confirmar'],
+  ['plan', 'R15', 'Vincular cada carga a su pedido', 'Mónica Gordillo', 'Al día'],
+  ['plan', 'R16', 'Saldar los pedidos que cumplen la regla común', 'Mónica Gordillo', 'Viernes 4 · 9 propuestos'],
+  ['nec', 'R17', 'Convertir la propuesta de fabricación de PT en órdenes planificadas', YO, '6 propuestas'],
+  ['nec', 'R18', 'Planificar el semielaborado para que esté antes del arranque', YO, '1 orden sin bobina'],
+  ['nec', 'R19', 'Resolver las faltas de materia prima y auxiliares que escala el agente', 'Bárbara Ayuste', '1 abierta'],
+  ['nec', 'R20', 'Acordar con el proveedor las faltas que no se cubren en plazo', 'Antonio Nogales', 'Sin casos'],
+  ['prog', 'R21', 'Publicar el programa semanal de cada línea', YO, 'Viernes 4'],
+  ['prog', 'R22', 'Resolver cada urgencia aplicando las reglas de prioridad', YO, '1 hoy'],
+  ['prog', 'R23', 'Decidir las urgencias en conflicto que escala el agente', 'Manuel Castro', '1 por escalar'],
+  ['prog', 'R24', 'Actualizar los tiempos de ciclo y de cambio de cada línea', 'Juan Manuel Barroso', '2 pendientes'],
+  ['lib', 'R25', 'Confirmar el molde y el material en línea antes de liberar', 'Juan Manuel Barroso', '1 molde sin confirmar'],
+  ['lib', 'R26', 'Liberar cada orden a máquina', YO, '5 en 24 h'],
+  ['seg', 'R27', 'Registrar en el parte cada parada y cambio con su clase', 'Jefes de turno', '4 paradas sin clase'],
+  ['seg', 'R28', 'Recuperar los pedidos en riesgo del informe diario', YO, '5 esta semana'],
+  ['seg', 'R29', 'Avisar al cliente con la nueva fecha antes de que venza', 'Mónica Gordillo', '3 por avisar'],
+  ['seg', 'R30', 'Analizar los atrasos del mes por causa', YO, 'Jueves 10 · 52 de 61'],
+];
 const TIPOS = {
-  bobina:    { t: 'Bobina y material', c: 'var(--red)',    cls: 't-red' },
-  urgencia:  { t: 'Urgencias',         c: 'var(--orange)', cls: 't-orange' },
-  fechas:    { t: 'Fechas de pedidos', c: 'var(--blue)',   cls: 't-blue' },
-  servicio:  { t: 'Servicio',          c: 'var(--amber)',  cls: 't-amber' },
-  prevision: { t: 'Previsión',         c: 'var(--purple)', cls: 't-purple' },
-  capacidad: { t: 'Capacidad',         c: 'var(--teal)',   cls: 't-teal' },
+  bobina:     { t: 'Bobina y material', c: 'var(--red)',    cls: 't-red' },
+  stock:      { t: 'Stock en riesgo',   c: 'var(--red)',    cls: 't-red' },
+  urgencia:   { t: 'Urgencia',          c: 'var(--orange)', cls: 't-orange' },
+  fechas:     { t: 'Fechas de pedidos', c: 'var(--blue)',   cls: 't-blue' },
+  servicio:   { t: 'Servicio',          c: 'var(--amber)',  cls: 't-amber' },
+  prevision:  { t: 'Previsión',         c: 'var(--purple)', cls: 't-purple' },
+  capacidad:  { t: 'Capacidad',         c: 'var(--teal)',   cls: 't-teal' },
+  liberacion: { t: 'Liberación',        c: 'var(--navy)',   cls: 't-grey' },
+  dato:       { t: 'Calidad del dato',  c: 'var(--muted)',  cls: 't-grey' },
 };
 const ITEMS = [
-  { id: 'b1', tipo: 'bobina', fuente: 'INT-05 · Faltas de material y bobina', resp: 'R18', plazo: 'Antes de las 12:00', nivel: 'hoy',
+  { id: 'b1', fase: 'nec', tipo: 'bobina', fuente: 'INT-05 · Faltas de material y bobina', resp: 'R18', plazo: 'Antes de las 12:00', nivel: 'hoy',
     titulo: 'Termo 2 se queda sin bobina a las 14:30',
     ctx: 'La extrusora E1 está parada por una avería desde las 08:00 (5 h estimadas). La OF-4418 (Cesta 500 g, molde M-214) arranca a las 14:30 y su bobina cristal no estará hasta las 21:00.',
     prop: '<b>Propuesta:</b> adelantar en Termo 2 la OF-4425, que ya tiene su bobina y usa el mismo molde, y pasar la OF-4418 detrás (mañana a las 14:30), cuando su bobina ya estará hecha.',
     imp: [['Evita 6,5 h de termo parado', 't-green'], ['+1 cambio de altura (1 h)', 't-grey'], ['0 pedidos fuera de fecha', 't-green']],
     acts: [['Aprobar propuesta', 'ok', 'Aprobado: programa de Termo 2 cambiado y avisados Juan Manuel y los jefes de turno.'], ['Ver otras opciones', 'ver'], ['Rechazar', 'no', 'Rechazado: la OF-4418 espera a la bobina.']], efecto: 'bobina' },
-  { id: 'u1', tipo: 'urgencia', fuente: 'INT-04 · Urgencias · lo pide Mónica Gordillo', resp: 'R22', plazo: 'Hoy', nivel: 'hoy',
+  { id: 'u1', fase: 'prog', tipo: 'urgencia', fuente: 'INT-04 · Urgencias · lo pide Mónica Gordillo', resp: 'R22', plazo: 'Hoy', nivel: 'hoy',
     titulo: 'Adelantar el pedido 61872 al jueves',
     ctx: 'Agricultura · 38.000 Cestas 250 g · fecha confirmada: lunes 7. Está fuera de la zona congelada.',
     prop: '<b>Propuesta:</b> aceptar. Cabe en Termo 5 detrás de la OF-4431. Mete 1 cambio de molde y retrasa un día 2 pedidos que siguen dentro de su fecha confirmada. Regla aplicada: fuera de la zona congelada se acepta si ningún pedido sale de fecha.',
     imp: [['+4 h de cambio', 't-amber'], ['2 pedidos +1 día, en fecha', 't-grey'], ['Bobina negra de E2: lista', 't-green']],
     acts: [['Aceptar urgencia', 'ok', 'Aceptada: Termo 5 reprogramado y Mónica avisada con la nueva fecha (jueves 3).'], ['Rechazar', 'no', 'Rechazada: Mónica recibe el motivo y la fecha que sí se puede dar.']], efecto: 'urgencia' },
-  { id: 'u2', tipo: 'urgencia', fuente: 'INT-04 · Urgencias · conflicto', resp: 'R23', plazo: 'Hoy 13:00', nivel: 'hoy',
+  { id: 'u2', fase: 'prog', tipo: 'urgencia', fuente: 'INT-04 · Urgencias · conflicto', resp: 'R23', plazo: 'Hoy 13:00', nivel: 'hoy',
     titulo: 'Urgencia en conflicto: pedido 61790 en la zona congelada',
     ctx: 'Adelantarlo saca de fecha al pedido 61655 (Proteína, MTS A). Las reglas de prioridad no lo resuelven.',
     prop: '<b>Propuesta:</b> escalarlo a Manuel Castro con el impacto calculado (horas de cambio, pedidos afectados y € de margen).',
     imp: [['+2 cambios de molde (8 h)', 't-red'], ['1 pedido fuera de fecha', 't-red']],
-    acts: [['Escalar a Manuel Castro', 'ok', 'Escalado: Manuel Castro tiene el impacto y decide hoy (R23).'], ['Decidir yo', 'ver']] },
-  { id: 's1', tipo: 'servicio', fuente: 'ACC-11 · Pedidos en riesgo', resp: 'R28', plazo: 'Hoy', nivel: 'hoy',
+    acts: [['Escalar a Manuel Castro', 'ok', 'Escalado: Manuel Castro tiene el impacto y decide hoy (R23).'], ['Decidir yo', 'ver']], efecto: 'escala' },
+  { id: 'l1', fase: 'lib', tipo: 'liberacion', fuente: 'Liberación · comprobación de la orden', resp: 'R25 · R26', plazo: 'Antes de las 22:00', nivel: 'hoy',
+    titulo: 'El molde de la OF-4430 no estará para el cambio de esta noche',
+    ctx: 'Termo 1 cambia del molde M-108 al M-131 a las 00:00, pero el M-131 está en mantenimiento y vuelve a las 06:00 (lo confirma Juan Manuel).',
+    prop: '<b>Propuesta:</b> alargar la OF-4402 hasta las 06:00 (tiene pedido para 6 h más) y hacer el cambio después: la OF-4430 arranca a las 10:00.',
+    imp: [['Evita 6 h de termo parado', 't-green'], ['0 pedidos fuera de fecha', 't-green']],
+    acts: [['Aprobar propuesta', 'ok', 'Aprobado: Termo 1 reprogramado y Juan Manuel avisado.'], ['Rechazar', 'no', 'Rechazado: Termo 1 espera al molde.']], efecto: 'molde' },
+  { id: 's1', fase: 'seg', tipo: 'servicio', fuente: 'ACC-11 · Pedidos en riesgo', resp: 'R28', plazo: 'Hoy', nivel: 'hoy',
     titulo: '5 pedidos van a llegar tarde esta semana',
     ctx: '2 se recuperan adelantando órdenes en Termo 3. Los otros 3 necesitan nueva fecha: el sistema la calcula y Mónica avisa al cliente antes de que venza (R29).',
     prop: '<b>Propuesta:</b> recuperar los 2 y pasar los 3 a Mónica con la nueva fecha.',
     imp: [['2 recuperables', 't-green'], ['3 con nueva fecha', 't-amber']],
     acts: [['Hacer las dos cosas', 'ok', 'Hecho: 2 pedidos recuperados en Termo 3 y 3 nuevas fechas enviadas a Mónica.'], ['Ver los 5', 'ver']], efecto: 'riesgo' },
-  { id: 'f1', tipo: 'fechas', fuente: 'INT-03 · Fechas viables', resp: 'R13', plazo: 'Hoy', nivel: 'hoy',
+  { id: 'q1', fase: 'seg', tipo: 'dato', fuente: 'Calidad del dato · partes de producción', resp: 'R27', plazo: 'Hoy', nivel: 'hoy',
+    titulo: '4 paradas de ayer sin clasificar (3,5 h)',
+    ctx: 'Termo 3 y Termo 6, turno de noche. Sin su clase no cuentan en los KPIs de paradas ni de cambios.',
+    prop: '<b>Propuesta:</b> pedir a los jefes de turno que las clasifiquen antes de que acabe el turno de tarde.',
+    imp: [['3,5 h sin clase', 't-amber']],
+    acts: [['Avisar a los jefes de turno', 'ok', 'Avisados: las 4 paradas quedan pendientes de clasificar en el parte.'], ['Ver las paradas', 'ver']], efecto: 'dato' },
+  { id: 'f1', fase: 'plan', tipo: 'fechas', fuente: 'INT-03 · Fechas viables', resp: 'R13', plazo: 'Hoy', nivel: 'hoy',
     titulo: '14 pedidos nuevos con fecha propuesta',
     ctx: '11 llegan a la fecha que pide el cliente. Para los otros 3, el agente propone +3, +5 y +8 días con la capacidad libre de Termo 1 y Termo 6.',
     prop: '<b>Propuesta:</b> validar las 11 y revisar las 3. Al validarlas, Mónica confirma la fecha al cliente por O2C (R14).',
     imp: [['11 en fecha', 't-green'], ['3 con más plazo', 't-amber']],
-    acts: [['Validar las 11', 'ok', 'Validadas: 11 fechas confirmadas y las 3 restantes quedan abiertas.'], ['Revisar las 3', 'ver']] },
-  { id: 'p1', tipo: 'prevision', fuente: 'Cambio tras el cierre · lo pide Manuel Jesús Trinidad', resp: 'R03', plazo: 'Mañana', nivel: 'pronto',
+    acts: [['Validar las 11', 'ok', 'Validadas: 11 fechas confirmadas y las 3 restantes quedan abiertas.'], ['Revisar las 3', 'ver']], efecto: 'fechas' },
+  { id: 'st1', fase: 'nec', tipo: 'stock', fuente: 'ACC-08 · Días de stock', resp: 'R17', plazo: 'Antes del viernes', nivel: 'pronto',
+    titulo: 'Cesta 500 g ref. 21455 (MTS A) se queda sin stock el lunes 7',
+    ctx: 'Cobertura de 3 días frente a 15 de objetivo, y no hay orden planificada hasta la semana 51.',
+    prop: '<b>Propuesta:</b> meter 18 t en Termo 4 el viernes, detrás de la OF-4428, que usa el mismo molde (M-215).',
+    imp: [['Evita un agotado de unas 10 t', 't-green'], ['0 cambios de más', 't-green']],
+    acts: [['Aprobar propuesta', 'ok', 'Aprobado: orden de 18 t creada en Termo 4 para el viernes.'], ['Rechazar', 'no', 'Rechazado: la referencia sigue en riesgo de rotura.']], efecto: 'stock' },
+  { id: 'p1', fase: 'prev', tipo: 'prevision', fuente: 'Cambio tras el cierre · lo pide Manuel Jesús Trinidad', resp: 'R03', plazo: 'Mañana', nivel: 'pronto',
     titulo: '+40 t en diciembre para la familia Cestas 500 g',
     ctx: 'Diciembre está cerrado desde el 26/11. Motivo que da Comercial: campaña de un cliente nuevo.',
     prop: '<b>Contexto del agente:</b> hay capacidad en Termo 4 la semana 51. Si no se vende, la familia sube a 24 días de stock (objetivo 15).',
     imp: [['Capacidad: sí', 't-green'], ['Riesgo de stock: 24 días', 't-amber']],
-    acts: [['Aprobar con motivo', 'ok', 'Aprobado y registrado con su motivo. El stock que sobre queda a cargo de Comercial (ACC-07).'], ['Rechazar', 'no', 'Rechazado y registrado con su motivo.']] },
-  { id: 'p2', tipo: 'prevision', fuente: 'INT-01 · Desviaciones de la demanda', resp: 'R04', plazo: 'Antes del miércoles 10:00', nivel: 'pronto',
+    acts: [['Aprobar con motivo', 'ok', 'Aprobado y registrado con su motivo. El stock que sobre queda a cargo de Comercial (ACC-07).'], ['Rechazar', 'no', 'Rechazado y registrado con su motivo.']], efecto: 'cambio' },
+  { id: 'p2', fase: 'prev', tipo: 'prevision', fuente: 'INT-01 · Desviaciones de la demanda', resp: 'R04', plazo: 'Antes del miércoles 10:00', nivel: 'pronto',
     titulo: '3 familias se desvían en noviembre',
     ctx: 'Bandeja 2C −22 %, Cestas 250 g +18 % y Tarrina 1 kg −31 %. El agente explica la causa de cada una.',
     prop: '<b>Propuesta:</b> corregir la previsión de enero a marzo de las tres. Se aprueba con Comercial en la reunión de consenso.',
     imp: [['3 correcciones listas', 't-purple']],
     acts: [['Llevar a la reunión', 'ok', 'Añadidas al orden del día de la reunión de consenso del miércoles.'], ['Revisar ahora', 'ver']] },
-  { id: 'c1', tipo: 'capacidad', fuente: 'INT-02 · Balanceo y turnos', resp: 'R09', plazo: 'Lunes 7', nivel: 'semana',
+  { id: 'c1', fase: 'plan', tipo: 'capacidad', fuente: 'INT-02 · Balanceo y turnos', resp: 'R09', plazo: 'Lunes 7', nivel: 'semana',
     titulo: 'Propuesta de turnos para enero',
     ctx: 'Extrusora E2 al 97 % (se queda corta para la bobina negra) y Termo 1 al 58 %. Calculado por ACC-03 con la previsión cerrada.',
     prop: '<b>Propuesta:</b> pasar la familia Tarrina a Termo 4 y quitar el turno de noche de Termo 1 (21 turnos menos en el mes). Decide Manuel Castro en la revisión de capacidad.',
@@ -379,38 +363,68 @@ const ITEMS = [
     acts: [['Preparar para la revisión', 'ok', 'Lista para la revisión de capacidad del lunes con Manuel Castro.'], ['Ver escenarios', 'ver']] },
 ];
 const COMPROMISOS = [
-  ['Hoy', 'Resolver la bobina de la OF-4418', 'R18 · planificar el semielaborado', ['Vence hoy', 't-red']],
-  ['Mié 2<br>10:00', 'Reunión de consenso de demanda', 'R05 · 3 desviaciones y 1 cambio en el orden del día', ['Preparada', 't-green']],
-  ['Jue 3', 'Cerrar la previsión de enero', 'R02 · faltan 6 materiales de Comercial', ['En plazo', 't-grey']],
-  ['Jue 3', 'Publicar los temporales de enero', 'R08 · los calcula ACC-05 al cerrar', ['Automático', 't-teal']],
-  ['Vie 4', 'Publicar el programa de la semana 50', 'R21 · propuesta de ACC-12 lista', ['Preparada', 't-green']],
-  ['Lun 7<br>12:00', 'Revisión de capacidad con Manuel Castro', 'R09 · propuesta de INT-02', ['Preparada', 't-green']],
-  ['Jue 10', 'Analizar los atrasos de noviembre', 'R30 · 52 de 61 atrasos con causa', ['En curso', 't-amber']],
-  ['31 dic', 'Recalcular ABC/XYZ y estrategias', 'R12 · trimestral', ['En plazo', 't-grey']],
+  ['Hoy', 'Resolver la bobina de la OF-4418', 'R18', 'nec', ['Vence hoy', 't-red']],
+  ['Mié 2<br>10:00', 'Reunión de consenso de demanda', 'R05', 'prev', ['Preparada', 't-green']],
+  ['Jue 3', 'Cerrar la previsión de enero', 'R02', 'prev', ['En plazo', 't-grey']],
+  ['Jue 3', 'Publicar los temporales de enero', 'R08', 'plan', ['Automático', 't-teal']],
+  ['Vie 4', 'Publicar el programa de la semana 50', 'R21', 'prog', ['Preparada', 't-green']],
+  ['Lun 7<br>12:00', 'Revisión de capacidad con Manuel Castro', 'R09', 'plan', ['Preparada', 't-green']],
+  ['Jue 10', 'Analizar los atrasos de noviembre', 'R30', 'seg', ['En curso', 't-amber']],
+  ['31 dic', 'Recalcular ABC/XYZ y estrategias', 'R12', 'plan', ['En plazo', 't-grey']],
 ];
 const CONV = [
-  ['MG', 'Mónica Gordillo', '¿Me puedes meter el 61872 el jueves? Es el de la campaña.', 'Urgencia en tu bandeja', false],
-  ['JB', 'Juan Manuel Barroso', 'E1: avería en el tornillo. Estimamos 5 h, vuelve hacia las 13:00.', 'Bobina de Termo 2', false],
-  ['MJ', 'Manuel Jesús Trinidad', 'El cambio de diciembre es firme, el cliente ya ha mandado la previsión.', 'Cambio tras el cierre', false],
-  ['BA', 'Bárbara Ayuste', 'Las cajas 600×400 del viernes llegan el jueves por la tarde. Resuelto.', 'Falta de auxiliares', false],
-  ['IA', 'Agente de urgencias de logística (Mónica)', 'El pedido 61840 sale con stock: lo gestiono en logística y no toca el programa.', 'INT-06 · logística', true],
+  ['MG', 'Mónica Gordillo', '¿Me puedes meter el 61872 el jueves? Es el de la campaña.', 'prog', 'Urgencia pendiente', false],
+  ['JB', 'Juan Manuel Barroso', 'E1: avería en el tornillo. Estimamos 5 h, vuelve hacia las 13:00. El M-131 sale de mantenimiento a las 06:00.', 'lib', 'Bobina de Termo 2 · molde de Termo 1', false],
+  ['MJ', 'Manuel Jesús Trinidad', 'El cambio de diciembre es firme, el cliente ya ha mandado su previsión.', 'prev', 'Cambio tras el cierre', false],
+  ['BA', 'Bárbara Ayuste', 'Las cajas 600×400 del viernes llegan el jueves por la tarde. Resuelto.', 'nec', 'Falta de auxiliares', false],
+  ['IA', 'Agente de urgencias de logística (Mónica)', 'El pedido 61840 sale con stock: lo gestiono en logística y no toca el programa.', 'seg', 'INT-06 · logística', true],
 ];
+
+// KPIs por fase: serie de julio a diciembre (diciembre = mes en curso, hasta hoy); mas = más es mejor
+const MESES = ['jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const KPIS = {
+  prev: [
+    { nom: 'Precisión de la previsión', uni: '%', d: 0, mas: true, base: null, obj: 80, serie: [74, 75, 77, 76, 78, null], pp: true, nota: 'Se calcula al cerrar el mes' },
+    { nom: 'Agotados', uni: '% de la venta', d: 2, mas: false, base: 1.23, obj: 0.87, serie: [1.38, 1.31, 1.19, 1.25, 1.12, 1.05], pp: true },
+  ],
+  plan: [
+    { nom: 'Días de stock de PT', uni: 'días', d: 1, mas: false, base: 18.4, obj: 15.5, serie: [19.2, 18.9, 18.6, 18.3, 18.1, 17.6] },
+    { nom: 'Saturación de los termos', uni: '%', pendiente: true, nota: 'Se medirá con ACC-03 (carga frente a capacidad)' },
+  ],
+  nec: [
+    { nom: 'Paradas por falta de material', uni: 'min/t', d: 2, mas: false, base: 5.34, obj: 3.23, serie: [6.80, 7.40, 6.10, 5.50, 4.90, 4.60] },
+    { nom: 'Faltas resueltas antes de llegar a la línea', uni: '%', d: 0, mas: true, base: null, obj: 90, serie: [null, null, null, 62, 70, 76], pp: true, nota: 'Se mide desde octubre' },
+  ],
+  prog: [
+    { nom: 'Cambios por cada 100 t', uni: '', d: 1, mas: false, base: 23.5, obj: 19.4, serie: [24.1, 23.8, 23.0, 23.6, 22.8, 22.1] },
+    { nom: 'Urgencias en la zona congelada', uni: 'por semana', d: 1, mas: false, base: null, obj: 2, serie: [null, null, null, 4.5, 3.8, 3.0], nota: 'Se mide desde octubre' },
+  ],
+  lib: [
+    { nom: 'Órdenes que arrancan con todo listo', uni: '%', d: 0, mas: true, base: null, obj: 98, serie: [88, 87, 90, 89, 91, 92], pp: true, nota: 'Bobina, material, molde y personas' },
+  ],
+  seg: [
+    { nom: 'kg servidos a tiempo', uni: '%', d: 1, mas: true, base: 65.9, obj: 79.2, serie: [63.1, 61.8, 64.5, 66.2, 68.0, 70.4], pp: true },
+    { nom: 'Atrasos con causa asignada', uni: '%', d: 0, mas: true, base: null, obj: 100, serie: [null, null, null, 70, 85, null], pp: true, nota: 'Se calcula al cerrar el mes' },
+  ],
+};
+
 // programa: horas desde el martes a las 06:00 (72 h)
 const H = 72, AHORA = 2.2, CONGELADA = 48;
 const FAM = { c500: 'var(--g-c500)', c250: 'var(--g-c250)', band: 'var(--g-band)', tarr: 'var(--g-tarr)', cri: 'var(--g-cristal)', neg: 'var(--g-negro)' };
 const LINEAS = [
-  { id: 'E1', sub: 'extrusora', sep: false, b: [
+  { id: 'E1', sub: 'extrusora', b: [
     [0, 2, 'cri', 'Cristal · para T2', 'OF-E-881'], [2, 7, 'averia', 'Avería', 'tornillo · 5 h'], [7, 15, 'cri', 'Cristal · bobina OF-4418', 'OF-E-882'],
     [15, 16, 'cambio'], [16, 30, 'neg', 'Negro · para T5', 'OF-E-883'], [30, 31, 'cambio'], [31, 52, 'cri', 'Cristal · para T2 y T4', 'OF-E-884'], [52, 53, 'cambio'], [53, 72, 'neg', 'Negro', 'OF-E-885']] },
   { id: 'E2', sub: 'extrusora', sep: true, b: [
     [0, 20, 'cri', 'Cristal · para T3', 'OF-E-890'], [20, 21, 'cambio'], [21, 45, 'neg', 'Negro · para T5 y T6', 'OF-E-891'], [45, 46, 'cambio'], [46, 72, 'cri', 'Cristal', 'OF-E-892']] },
-  { id: 'Termo 1', sub: '58 % en enero', b: [
-    [0, 18, 'tarr', 'OF-4402 · Tarrina 1 kg', 'M-108', 'ok'], [18, 22, 'cambio'], [22, 50, 'tarr', 'OF-4430 · Tarrina 500 g', 'M-131', 'ok'], [50, 51, 'cambio'], [51, 72, 'tarr', 'OF-4436 · Tarrina 500 g', 'M-131', 'ok']] },
+  { id: 'Termo 1', sub: '58 % en enero', alt: { k: 'molde', b: [
+    [0, 24, 'tarr', 'OF-4402 · Tarrina 1 kg', 'M-108 · alargada', 'ok'], [24, 28, 'cambio'], [28, 50, 'tarr', 'OF-4430 · Tarrina 500 g', 'M-131', 'ok'], [50, 51, 'cambio'], [51, 72, 'tarr', 'OF-4436 · Tarrina 500 g', 'M-131', 'ok']] }, b: [
+    [0, 18, 'tarr', 'OF-4402 · Tarrina 1 kg', 'M-108', 'ok'], [18, 22, 'cambio'], [22, 50, 'tarr', 'OF-4430 · Tarrina 500 g', 'M-131 · molde en mantenimiento', 'ok'], [50, 51, 'cambio'], [51, 72, 'tarr', 'OF-4436 · Tarrina 500 g', 'M-131', 'ok']] },
   { id: 'Termo 2', sub: '', alt: { k: 'bobina', b: [
     [0, 8.5, 'c500', 'OF-4410 · Cesta 500 g', 'M-214', 'ok'], [8.5, 9.5, 'cambio'], [9.5, 31.5, 'c500', 'OF-4425 · Cesta 500 g', 'M-214 · adelantada', 'ok'],
     [31.5, 32.5, 'cambio'], [32.5, 46, 'c500', 'OF-4418 · Cesta 500 g', 'M-214 · bobina lista', 'ok'], [46, 50, 'cambio'], [50, 72, 'c250', 'OF-4440 · Cesta 250 g', 'M-210', 'ok']] }, b: [
-    [0, 8.5, 'c500', 'OF-4410 · Cesta 500 g', 'M-214', 'ok'], [8.5, 22, 'c500', 'OF-4418 · Cesta 500 g', 'M-214 · bobina a las 21:00', 'falta', 'bob'],
-    [22, 23, 'cambio'], [23, 45, 'c500', 'OF-4425 · Cesta 500 g', 'M-214', 'ok', 'bob2'], [45, 49, 'cambio'], [49, 72, 'c250', 'OF-4440 · Cesta 250 g', 'M-210', 'ok']] },
+    [0, 8.5, 'c500', 'OF-4410 · Cesta 500 g', 'M-214', 'ok'], [8.5, 22, 'c500', 'OF-4418 · Cesta 500 g', 'M-214 · bobina a las 21:00', 'falta'],
+    [22, 23, 'cambio'], [23, 45, 'c500', 'OF-4425 · Cesta 500 g', 'M-214', 'ok'], [45, 49, 'cambio'], [49, 72, 'c250', 'OF-4440 · Cesta 250 g', 'M-210', 'ok']] },
   { id: 'Termo 3', sub: '', b: [
     [0, 30, 'band', 'OF-4405 · Bandeja 2C', 'M-305', 'ok'], [30, 31, 'cambio'], [31, 60, 'band', 'OF-4421 · Bandeja 2C', 'M-305 · bobina al 60 %', 'riesgo'], [60, 61, 'cambio'], [61, 72, 'band', 'OF-4444 · Bandeja 2C', 'M-306', 'ok']] },
   { id: 'Termo 4', sub: '', b: [
@@ -420,87 +434,48 @@ const LINEAS = [
   { id: 'Termo 6', sub: '', b: [
     [0, 12, 'tarr', 'OF-4407 · Tarrina 500 g', 'M-112', 'ok'], [12, 20, 'sinturno', 'Sin turno', 'noche'], [20, 48, 'tarr', 'OF-4427 · Tarrina 500 g', 'M-112', 'ok'], [48, 52, 'cambio'], [52, 72, 'band', 'OF-4441 · Bandeja 2C', 'M-305', 'ok']] },
 ];
-const BOBINA = [
-  ['Termo 2', 'OF-4418', 'Hoy 14:30', 'Cristal · E1 · 21:00', 'falta'],
-  ['Termo 3', 'OF-4421', 'Mié 13:00', 'Cristal · E2 · 60 % hecha', 'riesgo'],
-  ['Termo 5', 'Pedido 61872', 'Mié 22:00', 'Negro · en stock', 'ok'],
-  ['Termo 4', 'OF-4428', 'Mié 12:00', 'Cristal · en stock', 'ok'],
-  ['Termo 1', 'OF-4430', 'Mié 04:00', 'Cristal · en stock', 'ok'],
-  ['Auxiliar', 'Cajas 600×400', 'Vie 4', 'Llegan el jueves (Bárbara)', 'ok'],
-];
-const RIESGO = [
-  ['61655', 'Proteína', 'Jue 3', 'Bobina de E1', 'Recuperable en Termo 3', 't-green'],
-  ['61702', 'Agricultura', 'Vie 4', 'Capacidad de Termo 2', 'Recuperable', 't-green'],
-  ['61688', 'Industria', 'Jue 3', 'Molde en mantenimiento', 'Nueva fecha: lun 7', 't-amber'],
-  ['61711', 'Agricultura', 'Vie 4', 'Bobina negra de E2', 'Nueva fecha: mar 8', 't-amber'],
-  ['61695', 'Proteína', 'Mié 2', 'Urgencia anterior', 'Nueva fecha: jue 3', 't-amber'],
-];
-// KPIs: serie mensual de julio a diciembre (diciembre = mes en curso, hasta hoy); mas = más es mejor
-const MESES = ['jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const KPIS = [
-  { nom: 'kg servidos a tiempo', uni: '%', d: 1, mas: true, base: 65.9, obj: 79.2, serie: [63.1, 61.8, 64.5, 66.2, 68.0, 70.4], pp: true },
-  { nom: 'Paradas por falta de material', uni: 'min/t', d: 2, mas: false, base: 5.34, obj: 3.23, serie: [6.80, 7.40, 6.10, 5.50, 4.90, 4.60] },
-  { nom: 'Cambios por cada 100 t', uni: '', d: 1, mas: false, base: 23.5, obj: 19.4, serie: [24.1, 23.8, 23.0, 23.6, 22.8, 22.1] },
-  { nom: 'Días de stock de PT', uni: 'días', d: 1, mas: false, base: 18.4, obj: 15.5, serie: [19.2, 18.9, 18.6, 18.3, 18.1, 17.6] },
-  { nom: 'Agotados', uni: '% de la venta', d: 2, mas: false, base: 1.23, obj: 0.87, serie: [1.38, 1.31, 1.19, 1.25, 1.12, 1.05], pp: true },
-  { nom: 'Precisión de la previsión', uni: '%', d: 0, mas: true, base: null, obj: 80, serie: [74, 75, 77, 76, 78, null], pp: true,
-    nota: 'Se calcula al cerrar el mes' },
-  { nom: 'Urgencias en la zona congelada', uni: 'por semana', d: 1, mas: false, base: null, obj: 2, serie: [null, null, null, 4.5, 3.8, 3.0],
-    nota: 'Se mide desde octubre' },
-  { nom: 'Saturación de los termos', uni: '%', pendiente: true, nota: 'Se medirá con ACC-03 (carga frente a capacidad)' },
-];
 
-// ---------------------------------------------------------------- estado
-const estado = { filtro: 'todo', hechos: {} };
+// ================================================================ estado y utilidades
+const estado = { tab: 'hoy', hechos: {}, liberadas: {} };
 const pendientes = () => ITEMS.filter(i => !estado.hechos[i.id]);
 const fmt = (n, d) => {
   const [e, dec] = Math.abs(n).toFixed(d).split('.');
   return (n < 0 ? '−' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');
 };
 const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-
-function pintarResumen() {
-  const p = pendientes();
-  const hoy = p.filter(i => i.nivel === 'hoy').length;
-  const urg = p.filter(i => i.tipo === 'urgencia').length;
-  const bob = p.filter(i => i.tipo === 'bobina').length;
-  document.getElementById('resumen').innerHTML =
-    `Martes 1 de diciembre · semana 49 · Te toca: <b>${pl(p.length, 'decisión', 'decisiones')}</b> (${hoy} ${hoy === 1 ? 'vence' : 'vencen'} hoy) · ` +
-    `<b>${pl(urg, 'urgencia', 'urgencias')}</b> · <b>${pl(bob, 'orden sin bobina', 'órdenes sin bobina')}</b>. ` +
-    (p.length ? 'De lo tuyo, nada va tarde.' : 'Lo tienes todo al día.');
-  document.getElementById('nPend').textContent = p.length;
+const fase = id => FASES.find(f => f.id === id);
+const pill = (t, c) => `<span class="pill ${c}">${t}</span>`;
+const ok = t => pill('✓ ' + t, 't-green'), mal = t => pill('✕ ' + t, 't-red'), ojo = t => pill('! ' + t, 't-amber');
+function tabla(cab, filas, opts = {}) {
+  const th = cab.map(c => { const [t, n] = Array.isArray(c) ? c : [c]; return `<th class="${n ? 'num' : ''}">${t}</th>`; }).join('');
+  const trs = filas.map(f => `<tr class="${f.cls || ''}">${(f.celdas || f).map((v, i) => {
+    const num = Array.isArray(cab[i]) && cab[i][1]; return `<td class="${num ? 'num mono' : ''}">${v}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<div class="tscroll"><table${opts.cls ? ` class="${opts.cls}"` : ''}><tr>${th}</tr>${trs}</table></div>`;
 }
+const panel = (titulo, etiqueta, sub, cuerpo, full) => `<section class="card pad ${full ? 'full' : ''}">
+  <div class="between"><h3 class="ptitle">${titulo}</h3>${etiqueta ? pill(etiqueta, 't-purple') : ''}</div>
+  ${sub ? `<div class="sub">${sub}</div>` : ''}${cuerpo}</section>`;
 
-function pintarChips() {
-  const el = document.getElementById('chips');
-  const tipos = [['todo', 'Todo']].concat(Object.entries(TIPOS).map(([k, v]) => [k, v.t]));
-  el.innerHTML = tipos.map(([k, t]) => {
-    const n = k === 'todo' ? pendientes().length : pendientes().filter(i => i.tipo === k).length;
-    return `<button class="chip" data-f="${k}" aria-pressed="${estado.filtro === k}">${t} · ${n}</button>`;
-  }).join('');
-  el.querySelectorAll('.chip').forEach(b => b.onclick = () => { estado.filtro = b.dataset.f; pintarTodo(); });
+// ================================================================ alertas
+function tarjeta(i) {
+  const t = TIPOS[i.tipo], hecho = estado.hechos[i.id];
+  const nivel = i.nivel === 'hoy' ? 't-red' : i.nivel === 'pronto' ? 't-amber' : 't-grey';
+  return `<article class="item ${hecho ? 'done' : ''}" id="it-${i.id}" style="--c:${t.c}">
+    <div class="top"><div class="row">${pill(t.t, t.cls)}<span class="sub">${i.fuente}</span></div>
+      <div class="row">${pill(i.plazo, nivel)}${pill(i.resp, 't-grey')}</div></div>
+    <h3>${i.titulo}</h3><p class="ctx">${i.ctx}</p><p class="prop">${i.prop}</p>
+    <div class="imp">${i.imp.map(([x, c]) => pill(x, c)).join('')}</div>
+    ${hecho ? `<div class="result">✓ ${hecho}</div><div class="acts"><button class="btn small" data-undo="${i.id}">Deshacer</button></div>`
+            : `<div class="acts">${i.acts.map(([x, k], n) => `<button class="btn small ${n === 0 ? 'primary' : ''}" data-id="${i.id}" data-n="${n}">${x}</button>`).join('')}</div>`}
+  </article>`;
 }
-
-function pintarItems() {
-  const el = document.getElementById('items');
-  const lista = ITEMS.filter(i => estado.filtro === 'todo' || i.tipo === estado.filtro)
-    .sort((a, b) => (!!estado.hechos[a.id]) - (!!estado.hechos[b.id]));
-  if (!lista.length) { el.innerHTML = '<div class="empty">Nada pendiente en este filtro.</div>'; return; }
-  el.innerHTML = lista.map(i => {
-    const t = TIPOS[i.tipo], hecho = estado.hechos[i.id];
-    const nivel = i.nivel === 'hoy' ? 't-red' : i.nivel === 'pronto' ? 't-amber' : 't-grey';
-    return `<article class="item ${hecho ? 'done' : ''}" id="it-${i.id}" style="--c:${t.c}">
-      <div class="top"><div class="row"><span class="pill ${t.cls}">${t.t}</span><span class="sub">${i.fuente}</span></div>
-        <div class="row"><span class="pill ${nivel} plazo">${i.plazo}</span><span class="pill t-grey">${i.resp}</span></div></div>
-      <h3>${i.titulo}</h3>
-      <p class="ctx">${i.ctx}</p>
-      <p class="prop">${i.prop}</p>
-      <div class="imp">${i.imp.map(([x, c]) => `<span class="pill ${c}">${x}</span>`).join('')}</div>
-      ${hecho ? `<div class="result">✓ ${hecho}</div><div class="acts"><button class="btn small" data-undo="${i.id}">Deshacer</button></div>`
-              : `<div class="acts">${i.acts.map(([x, k, m], n) => `<button class="btn small ${n === 0 ? 'primary' : ''}" data-id="${i.id}" data-k="${k}" data-n="${n}">${x}</button>`).join('')}</div>`}
-    </article>`;
-  }).join('');
-  el.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => {
+function alertasDe(f) {
+  const lista = ITEMS.filter(i => i.fase === f).sort((a, b) => (!!estado.hechos[a.id]) - (!!estado.hechos[b.id]));
+  return lista.length ? `<div class="items">${lista.map(tarjeta).join('')}</div>` : '<div class="empty">Nada pendiente en esta fase.</div>';
+}
+function bindItems(root) {
+  root.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => {
     const it = ITEMS.find(x => x.id === b.dataset.id), a = it.acts[+b.dataset.n];
     if (a[1] === 'ver') {
       const card = document.getElementById('it-' + it.id);
@@ -508,214 +483,366 @@ function pintarItems() {
       return;
     }
     estado.hechos[it.id] = a[2];
-    if (a[1] === 'ok' && it.efecto) aplicarEfecto(it.efecto);
-    pintarTodo();
+    if (a[1] === 'ok' && it.efecto) estado[it.efecto] = true;
+    pintar();
   });
-  el.querySelectorAll('button[data-undo]').forEach(b => b.onclick = () => {
+  root.querySelectorAll('button[data-undo]').forEach(b => b.onclick = () => {
     const it = ITEMS.find(x => x.id === b.dataset.undo);
-    delete estado.hechos[it.id];
-    if (it.efecto) deshacerEfecto(it.efecto);
-    pintarTodo();
+    delete estado.hechos[it.id]; if (it.efecto) estado[it.efecto] = false; pintar();
   });
 }
 
-function pintarCompromisos() {
-  document.getElementById('comp').innerHTML = COMPROMISOS.map(([w, q, n, [s, c]]) =>
-    `<div class="li"><div class="when">${w}</div><div><div class="what">${q}</div><div class="note">${n}</div></div><span class="pill ${c}">${s}</span></div>`).join('');
-  document.getElementById('conv').innerHTML = CONV.map(([ini, who, msg, link, bot]) =>
-    `<div class="conv"><div class="avatar ${bot ? 'bot' : ''}">${ini}</div><div><div class="who">${who}</div><div class="msg">${msg}</div><div class="link">${link}</div></div></div>`).join('');
-}
-
-// ---------------------------------------------------------------- programa
-const pos = h => (h / H * 100).toFixed(3) + '%';
-const DIAS = ['Mar 1', 'Mié 2', 'Jue 3', 'Vie 4'];
-function etiquetaHora(h) {
-  const abs = 6 + h, d = Math.floor(abs / 24), hh = abs % 24;
-  return hh === 0 ? DIAS[d] : String(hh).padStart(2, '0') + ':00';
-}
-function pintarGantt() {
-  const g = document.getElementById('gantt');
-  let ticks = '';
-  for (let h = 0; h < H; h += 6) {
-    const dia = (6 + h) % 24 === 0;
-    ticks += `<div class="g-tick ${dia ? 'day' : ''}" style="left:${pos(h)}">${h === 0 ? 'Mar 1' : etiquetaHora(h)}</div>`;
-  }
-  let html = `<div class="g-head"><div class="g-label">Línea</div><div class="g-ticks">${ticks}</div></div>`;
-  for (const l of LINEAS) {
-    const bl = bloques(l);
-    let grid = '';
-    for (let h = 6; h < H; h += 6) grid += `<div class="g-grid" style="left:${pos(h)}"></div>`;
-    const blks = bl.map((b, n) => {
-      const [i, f, fam, txt, sub, bob, tag] = b;
-      const st = `left:${pos(i)};width:calc(${pos(f - i)} - 2px)`;
-      if (fam === 'cambio') return `<div class="blk cambio ${tag === 'urg0' && !estado.urg ? 'prop' : ''}" style="${st}" title="Cambio"></div>`;
-      if (fam === 'averia') return `<button class="blk averia" style="${st}" data-l="${l.id}" data-n="${n}">${txt}<small>${sub}</small></button>`;
-      if (fam === 'sinturno') return `<div class="blk sinturno" style="${st}">${txt}<small>${sub}</small></div>`;
-      let cls = '', b2 = bob;
-      if (tag === 'bob' && estado.bobina) { b2 = 'ok'; }
-      if (tag === 'urg' && !estado.urg) cls = 'prop';
-      if (b2 === 'falta') cls += ' falta'; if (b2 === 'riesgo') cls += ' riesgo';
-      const dot = b2 ? `<span class="dot" style="background:${b2 === 'ok' ? 'var(--green)' : b2 === 'riesgo' ? 'var(--amber)' : 'var(--red)'}"></span>` : '';
-      return `<button class="blk ${cls}" style="${st};--bg-blk:${FAM[fam]}" data-l="${l.id}" data-n="${n}">${dot}${txt}<small>${sub || ''}</small></button>`;
-    }).join('');
-    html += `<div class="g-row ${l.sep ? 'sep' : ''}"><div class="g-label">${l.id}<small>${l.sub || ''}</small></div>
-      <div class="g-track">${grid}<div class="frozen" style="width:${pos(CONGELADA)}"></div>${blks}</div></div>`;
-  }
-  html += `<div class="now" style="left:calc(96px + (100% - 96px) * ${AHORA / H})"><span>Ahora 08:12</span></div>`;
-  g.innerHTML = html;
-  g.querySelectorAll('button.blk').forEach(b => b.onclick = () => detalle(b.dataset.l, +b.dataset.n));
-}
-const bloques = l => (l.alt && estado[l.alt.k]) ? l.alt.b : l.b;
-function detalle(lid, n) {
-  const l = LINEAS.find(x => x.id === lid), [i, f, fam, txt, sub, bob, tag] = bloques(l)[n];
-  const abs = 6 + i, hh = Math.floor(abs % 24), mm = Math.round((abs % 1) * 60);
-  const ini = `${DIAS[Math.floor(abs / 24)].toLowerCase()} a las ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  let estadoBob = '';
-  let b2 = bob; if (tag === 'bob' && estado.bobina) b2 = 'ok';
-  if (b2 === 'falta') estadoBob = '<span class="pill t-red">sin bobina al arrancar</span> INT-05 propone adelantar la OF-4425: está en tu bandeja.';
-  else if (b2 === 'riesgo') estadoBob = '<span class="pill t-amber">bobina al 60 %</span> E2 la termina el miércoles a las 09:00: 4 h de margen frente a las 8 h de cobertura mínima.';
-  else if (b2 === 'ok') estadoBob = '<span class="pill t-green">bobina lista</span>';
-  document.getElementById('detalle').innerHTML =
-    `<b>${lid} · ${txt}</b> · ${sub || ''} · empieza el ${ini} y dura ${fmt(f - i, 1)} h. ${estadoBob}` +
-    (tag === 'urg' && !estado.urg ? ' <span class="pill t-orange">propuesta de urgencia pendiente</span>' : '');
-}
-function aplicarEfecto(e) {
-  if (e === 'bobina') { estado.bobina = true; BOBINA[0][4] = 'ok'; BOBINA[0][3] = 'Se adelanta la OF-4425'; }
-  if (e === 'urgencia') estado.urg = true;
-  if (e === 'riesgo') estado.riesgo = true;
-}
-function deshacerEfecto(e) {
-  if (e === 'bobina') { estado.bobina = false; BOBINA[0][4] = 'falta'; BOBINA[0][3] = 'Cristal · E1 · 21:00'; }
-  if (e === 'urgencia') estado.urg = false;
-  if (e === 'riesgo') estado.riesgo = false;
-}
-
-// ---------------------------------------------------------------- tablas y palancas
-function pintarTablas() {
-  const st = { ok: ['lista', 't-green'], riesgo: ['en riesgo', 't-amber'], falta: ['sin bobina', 't-red'] };
-  document.getElementById('tbob').innerHTML = '<tr><th>Línea</th><th>Orden</th><th>Arranca</th><th>Material</th><th></th></tr>' +
-    BOBINA.map(([l, o, a, m, s]) => `<tr><td><b>${l}</b></td><td>${o}</td><td class="mono">${a}</td><td>${m}</td><td><span class="pill ${st[s][1]}">${l === 'Auxiliar' ? 'resuelta' : st[s][0]}</span></td></tr>`).join('');
-  document.getElementById('triesgo').innerHTML = '<tr><th>Pedido</th><th>Fecha</th><th>Causa</th><th>Acción</th></tr>' +
-    RIESGO.map(([p, s, f, c, a, cl]) => `<tr><td><b>${p}</b><div class="sub">${s}</div></td><td class="mono">${f}</td><td>${c}</td><td><span class="pill ${estado.riesgo ? 't-green' : cl}">${estado.riesgo ? (cl === 't-green' ? 'Recuperado' : 'Enviado a Mónica') : a}</span></td></tr>`).join('');
-}
+// ================================================================ KPIs
 const ultimo = sr => { for (let i = sr.length - 1; i >= 0; i--) if (sr[i] != null) return i; return -1; };
 function estadoKpi(k, v) {
-  const cumple = k.mas ? v >= k.obj : v <= k.obj;
-  if (cumple) return ['En objetivo', 't-green', '✓'];
+  if (k.mas ? v >= k.obj : v <= k.obj) return ['En objetivo', 't-green', '✓'];
   if (k.base == null) return [k.mas ? 'Por debajo del objetivo' : 'Por encima del objetivo', 't-amber', '!'];
-  const avance = (v - k.base) / (k.obj - k.base);
-  return avance > 0 ? ['En camino', 't-amber', '↗'] : ['Peor que la base', 't-red', '✕'];
+  return (v - k.base) / (k.obj - k.base) > 0 ? ['En camino', 't-amber', '↗'] : ['Peor que la base', 't-red', '✕'];
 }
-function spark(k, i0) {
-  const W = 240, Hh = 58, L = 6, R = 30, T = 8, B = 16;
+const SW = 240, SH = 58, SL = 6, SR = 30, ST = 8, SB = 16;
+function escala(k) {
   const vals = k.serie.filter(v => v != null).concat([k.obj]);
   let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
-  const x = i => L + i * (W - L - R) / (MESES.length - 1);
-  const y = v => T + (hi - v) / (hi - lo) * (Hh - T - B);
+  return { x: i => SL + i * (SW - SL - SR) / (MESES.length - 1), y: v => ST + (hi - v) / (hi - lo) * (SH - ST - SB) };
+}
+function spark(k, i0) {
+  const { x, y } = escala(k);
   let path = '', abierto = false;
   k.serie.forEach((v, i) => { if (v == null) { abierto = false; return; } path += (abierto ? ' L' : ' M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); abierto = true; });
-  const yo = y(k.obj).toFixed(1);
-  const zonas = MESES.map((m, i) => `<rect x="${(x(i) - (W - L - R) / 10).toFixed(1)}" y="0" width="${((W - L - R) / 5).toFixed(1)}" height="${Hh}" fill="transparent" data-i="${i}"/>`).join('');
-  return `<svg class="spark" viewBox="0 0 ${W} ${Hh}" tabindex="0" role="img" aria-label="${k.nom}: evolución de julio a ${MESES[i0]} frente al objetivo ${fmt(k.obj, k.d)}">
-    <line x1="${L}" x2="${W - R}" y1="${yo}" y2="${yo}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="4 3"/>
-    <text x="${W - R + 4}" y="${(+yo + 3.5).toFixed(1)}" font-size="10" fill="var(--ink-2)">obj.</text>
+  const yo = y(k.obj).toFixed(1), paso = (SW - SL - SR) / (MESES.length - 1);
+  const zonas = MESES.map((m, i) => `<rect x="${(x(i) - paso / 2).toFixed(1)}" y="0" width="${paso.toFixed(1)}" height="${SH}" fill="transparent" data-i="${i}"/>`).join('');
+  return `<svg class="spark" viewBox="0 0 ${SW} ${SH}" tabindex="0" role="img" aria-label="${k.nom}: evolución de julio a ${MESES[i0]} frente al objetivo ${fmt(k.obj, k.d)}">
+    <line x1="${SL}" x2="${SW - SR}" y1="${yo}" y2="${yo}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="${SW - SR + 4}" y="${(+yo + 3.5).toFixed(1)}" font-size="10" fill="var(--ink-2)">obj.</text>
     <path d="${path}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${x(i0).toFixed(1)}" cy="${y(k.serie[i0]).toFixed(1)}" r="4" fill="var(--navy)" stroke="var(--card)" stroke-width="2"/>
-    <line class="cross" x1="0" x2="0" y1="${T - 4}" y2="${Hh - B}" stroke="var(--line)" stroke-width="1" visibility="hidden"/>
+    <line class="cross" x1="0" x2="0" y1="${ST - 4}" y2="${SH - SB}" stroke="var(--line)" stroke-width="1" visibility="hidden"/>
     <circle class="hov" r="3.5" fill="var(--ink)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>
-    <text x="${L}" y="${Hh - 3}" font-size="10" fill="var(--muted)">${MESES[0]}</text>
-    <text x="${W - R}" y="${Hh - 3}" font-size="10" fill="var(--muted)" text-anchor="end">${MESES[MESES.length - 1]}</text>
-    ${zonas}
-  </svg>`;
+    <text x="${SL}" y="${SH - 3}" font-size="10" fill="var(--muted)">${MESES[0]}</text>
+    <text x="${SW - SR}" y="${SH - 3}" font-size="10" fill="var(--muted)" text-anchor="end">${MESES[MESES.length - 1]}</text>
+    ${zonas}</svg>`;
 }
-function pintarKpis() {
-  const grid = document.getElementById('kpiGrid');
-  grid.innerHTML = KPIS.map((k, n) => {
-    if (k.pendiente) return `<div class="tile pend"><div class="lab">${k.nom}</div><div class="val">Sin dato todavía</div>
-      <div class="obj">${k.nota}</div><div class="estado"><span class="pill t-grey">Pendiente</span></div></div>`;
-    const i0 = ultimo(k.serie), v = k.serie[i0];
-    const prev = k.serie.slice(0, i0).filter(x => x != null).pop();
-    const [txt, cls, ico] = estadoKpi(k, v);
-    let delta = '';
-    if (prev != null) {
-      const dv = v - prev, mejor = k.mas ? dv > 0 : dv < 0;
-      const c = Math.abs(dv) < 1e-9 ? 'd-igual' : mejor ? 'd-bien' : 'd-mal';
-      delta = `<span class="delta ${c}">${dv > 0 ? '+' : dv < 0 ? '−' : ''}${fmt(Math.abs(dv), k.d)}${k.pp ? ' pp' : ''} vs ${MESES[i0 - 1]}</span>`;
-    }
-    const per = i0 === MESES.length - 1 ? 'Diciembre, hasta hoy' : `Último dato: ${MESES[i0]}${k.nota ? ' · ' + k.nota.toLowerCase() : ''}`;
-    const avance = k.base != null ? `base ${fmt(k.base, k.d)} · ${Math.round(Math.max(0, Math.min(1, (v - k.base) / (k.obj - k.base))) * 100)} % del camino al objetivo` : (k.nota && i0 === MESES.length - 1 ? k.nota : 'sin base de 12 meses');
-    return `<div class="tile" data-k="${n}">
-      <div class="lab">${k.nom}</div><div class="per">${per}</div>
-      <div class="val mono">${fmt(v, k.d)}<small>${k.uni}</small></div>
-      <div class="obj">Objetivo <b class="mono">${fmt(k.obj, k.d)}${k.uni ? ' ' + k.uni : ''}</b></div>
-      <div class="estado"><span class="pill ${cls}">${ico} ${txt}</span>${delta}</div>
-      ${spark(k, i0)}
-      <div class="pie">${avance}</div>
-      <div class="tip"></div>
-    </div>`;
-  }).join('');
-  grid.querySelectorAll('.tile[data-k]').forEach(t => {
-    const k = KPIS[+t.dataset.k], svg = t.querySelector('svg'), tip = t.querySelector('.tip');
-    const cross = svg.querySelector('.cross'), hov = svg.querySelector('.hov');
+let kpiSeq = 0; const KPI_IDX = {};
+function ficha(k) {
+  if (k.pendiente) return `<div class="tile pend"><div class="lab">${k.nom}</div><div class="val">Sin dato todavía</div>
+    <div class="obj">${k.nota}</div><div class="estado">${pill('Pendiente', 't-grey')}</div></div>`;
+  const id = 'k' + (kpiSeq++); KPI_IDX[id] = k;
+  const i0 = ultimo(k.serie), v = k.serie[i0], prev = k.serie.slice(0, i0).filter(x => x != null).pop();
+  const [txt, cls, ico] = estadoKpi(k, v);
+  let delta = '';
+  if (prev != null) {
+    const dv = v - prev, mejor = k.mas ? dv > 0 : dv < 0;
+    const c = Math.abs(dv) < 1e-9 ? 'd-igual' : mejor ? 'd-bien' : 'd-mal';
+    delta = `<span class="delta ${c}">${dv > 0 ? '+' : dv < 0 ? '−' : ''}${fmt(Math.abs(dv), k.d)}${k.pp ? ' pp' : ''} vs ${MESES[i0 - 1]}</span>`;
+  }
+  const per = i0 === MESES.length - 1 ? 'Diciembre, hasta hoy' : `Último dato: ${MESES[i0]}${k.nota ? ' · ' + k.nota.toLowerCase() : ''}`;
+  const pie = k.base != null ? `base ${fmt(k.base, k.d)} · ${Math.round(Math.max(0, Math.min(1, (v - k.base) / (k.obj - k.base))) * 100)} % del camino al objetivo`
+    : (i0 === MESES.length - 1 && k.nota ? k.nota : 'sin base de 12 meses');
+  return `<div class="tile" data-kid="${id}">
+    <div class="lab">${k.nom}</div><div class="per">${per}</div>
+    <div class="val mono">${fmt(v, k.d)}<small>${k.uni}</small></div>
+    <div class="obj">Objetivo <b class="mono">${fmt(k.obj, k.d)}${k.uni ? ' ' + k.uni : ''}</b></div>
+    <div class="estado">${pill(ico + ' ' + txt, cls)}${delta}</div>
+    ${spark(k, i0)}<div class="pie">${pie}</div><div class="tip"></div></div>`;
+}
+const kpisDe = f => `<div class="kpi-col">${KPIS[f].map(ficha).join('')}</div>`;
+function bindTiles(root) {
+  root.querySelectorAll('.tile[data-kid]').forEach(t => {
+    const k = KPI_IDX[t.dataset.kid], svg = t.querySelector('svg'), tip = t.querySelector('.tip');
+    const cross = svg.querySelector('.cross'), hov = svg.querySelector('.hov'), { x, y } = escala(k);
     let sel = ultimo(k.serie);
+    const ocultar = () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); hov.setAttribute('visibility', 'hidden'); };
     const mostrar = i => {
-      const v = k.serie[i];
-      if (v == null) { ocultar(); return; }
-      const r = svg.querySelector(`rect[data-i="${i}"]`), box = svg.getBoundingClientRect(), tb = t.getBoundingClientRect();
-      const sx = box.width / svg.viewBox.baseVal.width;
-      const cx = (+r.getAttribute('x') + +r.getAttribute('width') / 2);
+      const v = k.serie[i]; if (v == null) { ocultar(); return; }
+      const box = svg.getBoundingClientRect(), tb = t.getBoundingClientRect(), s = box.width / SW, cx = x(i), cy = y(v);
       cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
-      const W = 240, Hh = 58, T = 8, B = 16;
-      const vals = k.serie.filter(x => x != null).concat([k.obj]);
-      let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.15 || 1; lo -= pad; hi += pad;
-      const cy = T + (hi - v) / (hi - lo) * (Hh - T - B);
       hov.setAttribute('cx', cx); hov.setAttribute('cy', cy); hov.setAttribute('visibility', 'visible');
       tip.textContent = `${MESES[i]}${i === MESES.length - 1 ? ' (hasta hoy)' : ''} · ${fmt(v, k.d)} ${k.uni}`;
-      tip.style.left = (box.left - tb.left + cx * sx) + 'px';
-      tip.style.top = (box.top - tb.top + cy * sx - 8) + 'px';
-      tip.style.display = 'block';
+      tip.style.left = (box.left - tb.left + cx * s) + 'px'; tip.style.top = (box.top - tb.top + cy * s - 8) + 'px'; tip.style.display = 'block';
     };
-    const ocultar = () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); hov.setAttribute('visibility', 'hidden'); };
     svg.querySelectorAll('rect[data-i]').forEach(r => r.addEventListener('mouseenter', () => { sel = +r.dataset.i; mostrar(sel); }));
-    svg.addEventListener('mouseleave', ocultar);
-    svg.addEventListener('blur', ocultar);
-    svg.addEventListener('focus', () => mostrar(sel));
+    svg.addEventListener('mouseleave', ocultar); svg.addEventListener('blur', ocultar); svg.addEventListener('focus', () => mostrar(sel));
     svg.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      let i = sel;
-      do { i += e.key === 'ArrowRight' ? 1 : -1; } while (i >= 0 && i < MESES.length && k.serie[i] == null);
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+      let i = sel; do { i += e.key === 'ArrowRight' ? 1 : -1; } while (i >= 0 && i < MESES.length && k.serie[i] == null);
       if (i >= 0 && i < MESES.length) { sel = i; mostrar(sel); }
     });
   });
-  // vista de tabla
-  const cab = '<tr><th>KPI</th>' + MESES.map((m, i) => `<th class="num">${m}${i === MESES.length - 1 ? ' (hasta hoy)' : ''}</th>`).join('') + '<th class="num">Base</th><th class="num">Objetivo</th><th>Estado</th></tr>';
-  const filas = KPIS.filter(k => !k.pendiente).map(k => {
-    const i0 = ultimo(k.serie), [txt, cls, ico] = estadoKpi(k, k.serie[i0]);
-    return `<tr><td><b>${k.nom}</b><div class="sub">${k.uni}</div></td>` + k.serie.map(v => `<td class="num mono">${v == null ? '—' : fmt(v, k.d)}</td>`).join('') +
-      `<td class="num mono">${k.base == null ? '—' : fmt(k.base, k.d)}</td><td class="num mono">${fmt(k.obj, k.d)}</td><td><span class="pill ${cls}">${ico} ${txt}</span></td></tr>`;
-  }).join('');
-  document.getElementById('kpiTabla').innerHTML = `<table>${cab}${filas}</table>`;
 }
-document.getElementById('verTabla').onclick = e => {
-  const on = document.getElementById('kpiTabla').classList.toggle('on');
-  document.getElementById('kpiGrid').style.display = on ? 'none' : '';
-  e.target.textContent = on ? 'Ver fichas' : 'Ver como tabla';
-  e.target.setAttribute('aria-pressed', on);
+
+// ================================================================ programa
+const pos = h => (h / H * 100).toFixed(3) + '%';
+const DIAS = ['Mar 1', 'Mié 2', 'Jue 3', 'Vie 4'];
+const bloques = l => (l.alt && estado[l.alt.k]) ? l.alt.b : l.b;
+function etiquetaHora(h) { const a = 6 + h, d = Math.floor(a / 24), hh = a % 24; return hh === 0 ? DIAS[d] : String(hh).padStart(2, '0') + ':00'; }
+function gantt() {
+  let ticks = '';
+  for (let h = 0; h < H; h += 6) ticks += `<div class="g-tick ${(6 + h) % 24 === 0 ? 'day' : ''}" style="left:${pos(h)}">${h === 0 ? 'Mar 1' : etiquetaHora(h)}</div>`;
+  let html = `<div class="g-head"><div class="g-label">Línea</div><div class="g-ticks">${ticks}</div></div>`;
+  for (const l of LINEAS) {
+    let grid = ''; for (let h = 6; h < H; h += 6) grid += `<div class="g-grid" style="left:${pos(h)}"></div>`;
+    const blks = bloques(l).map((b, n) => {
+      const [i, f, fam, txt, sub, bob, tag] = b, st = `left:${pos(i)};width:calc(${pos(f - i)} - 2px)`;
+      if (fam === 'cambio') return `<div class="blk cambio ${tag === 'urg0' && !estado.urgencia ? 'prop' : ''}" style="${st}" title="Cambio"></div>`;
+      if (fam === 'averia') return `<button class="blk averia" style="${st}" data-l="${l.id}" data-n="${n}">${txt}<small>${sub}</small></button>`;
+      if (fam === 'sinturno') return `<div class="blk sinturno" style="${st}">${txt}<small>${sub}</small></div>`;
+      let cls = tag === 'urg' && !estado.urgencia ? 'prop' : '';
+      if (bob === 'falta') cls += ' falta'; if (bob === 'riesgo') cls += ' riesgo';
+      const dot = bob ? `<span class="dot" style="background:${bob === 'ok' ? 'var(--green)' : bob === 'riesgo' ? 'var(--amber)' : 'var(--red)'}"></span>` : '';
+      return `<button class="blk ${cls}" style="${st};--bg-blk:${FAM[fam]}" data-l="${l.id}" data-n="${n}">${dot}${txt}<small>${sub || ''}</small></button>`;
+    }).join('');
+    html += `<div class="g-row ${l.sep ? 'sep' : ''}"><div class="g-label">${l.id}<small>${l.sub || ''}</small></div><div class="g-track">${grid}<div class="frozen" style="width:${pos(CONGELADA)}"></div>${blks}</div></div>`;
+  }
+  return html + `<div class="now" style="left:calc(96px + (100% - 96px) * ${AHORA / H})"><span>Ahora 08:12</span></div>`;
+}
+function bindGantt(root) {
+  root.querySelectorAll('button.blk').forEach(b => b.onclick = () => {
+    const l = LINEAS.find(x => x.id === b.dataset.l), [i, f, fam, txt, sub, bob, tag] = bloques(l)[+b.dataset.n];
+    const a = 6 + i, ini = `${DIAS[Math.floor(a / 24)].toLowerCase()} a las ${String(Math.floor(a % 24)).padStart(2, '0')}:${String(Math.round((a % 1) * 60)).padStart(2, '0')}`;
+    const eb = bob === 'falta' ? `${mal('sin bobina al arrancar')} INT-05 propone adelantar la OF-4425 (Necesidades).`
+      : bob === 'riesgo' ? `${ojo('bobina al 60 %')} E2 la termina el miércoles a las 09:00: 4 h de margen frente a las 8 h de cobertura mínima.`
+      : bob === 'ok' ? ok('bobina lista') : '';
+    document.getElementById('detalle').innerHTML = `<b>${l.id} · ${txt}</b> · ${sub || ''} · empieza el ${ini} y dura ${fmt(f - i, 1)} h. ${eb}` +
+      (tag === 'urg' && !estado.urgencia ? ' ' + pill('propuesta de urgencia pendiente', 't-orange') : '');
+  });
+}
+
+// ================================================================ paneles de cada fase
+const PANELES = {
+  prev: () => [
+    panel('Ciclo de la previsión de enero', 'ACC-01', 'Calendario del mes con día de cierre', `<div class="steps">
+      ${[['hecho', 'Comercial carga la previsión', 'Hasta el miércoles 2 · 142 de 148 materiales (faltan 4 Tarrinas y 2 Bandeja 2C)', ojo('6 sin cargar')],
+         ['', 'Reunión de consenso', 'Miércoles 2, 10:00 · Comercial y Planificación', ok('orden del día listo')],
+         ['', 'Cierre de la previsión', 'Jueves 3 · el mes de enero queda congelado (R02)', pill('en plazo', 't-grey')],
+         ['', 'Temporales de enero', 'Jueves 3 · los calcula ACC-05 al cerrar (R08)', pill('automático', 't-teal')]]
+        .map(([c, w, n, s]) => `<div class="step ${c}"><span class="dot"></span><div><div class="what">${w}</div><div class="note">${n}</div></div><div>${s}</div></div>`).join('')}
+      </div><div class="bar"><i style="width:96%"></i></div><div class="sub" style="margin-top:4px">Carga de Comercial: 96 %</div>`),
+    panel('Orden del día de la reunión de consenso', '', 'Se prepara solo con lo pendiente de la fase', tabla(['Tema', 'Viene de', 'Decisión'], [
+      ['3 familias desviadas en noviembre', 'INT-01', 'Aprobar la corrección de enero a marzo'],
+      ['+40 t de Cestas 500 g en diciembre', 'Manuel Jesús', estado.cambio ? ok('aprobado') : 'Aprobar o rechazar'],
+      ['Temporales de enero', 'ACC-05', 'Revisar las familias que cambian'],
+      ['Stock fuera de política', 'ACC-08', '12 referencias sin rotación (R11)'],
+    ])),
+    panel('Desviaciones de noviembre', 'INT-01', 'Familias fuera de umbral, con la causa y la corrección que propone el agente', tabla(
+      ['Familia', ['Previsión (t)', 1], ['Real (t)', 1], ['Desviación', 1], 'Causa probable', 'Corrección ene–mar'], [
+      ['Bandeja 2C', '180', '140', '−22 %', 'Pedido puntual de octubre que no se repite', '−15 %'],
+      ['Cestas 250 g', '210', '248', '+18 %', 'Campaña de cítricos adelantada', '+10 %'],
+      ['Tarrina 1 kg', '65', '45', '−31 %', 'Cliente nuevo que aún no ha empezado a pedir', '−25 %'],
+    ]), true),
+    panel('Cambios de previsión después del cierre', '', 'Cada cambio queda registrado con su motivo (R03)', tabla(['Fecha', 'Pide', 'Cambio', 'Motivo', 'Estado'], [
+      ['01/12', 'Manuel Jesús', 'Cestas 500 g · +40 t en diciembre', 'Campaña de un cliente nuevo', estado.hechos.p1 ? (estado.cambio ? ok('aprobado') : mal('rechazado')) : ojo('pendiente')],
+      ['24/11', 'Manuel Jesús', 'Tarrina 500 g · −15 t en diciembre', 'Retraso de un lanzamiento', ok('aprobado')],
+      ['19/11', 'Mónica', 'Bandeja 2C · +8 t en noviembre', 'Pedido urgente', mal('rechazado: mes congelado')],
+    ])),
+    panel('Agotados registrados', 'ACC-02', 'Lo que se dejó de vender, con su motivo (R07)', tabla(['Fecha', 'Producto', ['t', 1], 'Motivo', 'Se valora en'], [
+      ['01/12', 'Cesta 500 g', '4,2', 'Sin stock (MTS)', 'Rotura de stock'],
+      ['01/12', 'Tarrina 1 kg', '1,8', 'Plazo largo (MTO)', 'Falta de capacidad'],
+      ['30/11', 'Bandeja 2C', '2,5', 'Fecha de entrega ofrecida (MTS)', 'Rotura de stock'],
+      ['28/11', 'Cesta 250 g', '3,0', 'Fecha de entrega ofrecida (MTO)', 'Falta de capacidad'],
+      ['27/11', 'Tarrina 500 g', '0,9', 'Falta de ABS', 'Materia prima'],
+    ])),
+  ],
+  plan: () => {
+    const CARGA = [['E1', [92, 95, 88, 90, 94]], ['E2', [97, 99, 96, 93, 97]], ['Termo 1', [61, 58, 55, 60, 58]], ['Termo 2', [88, 91, 86, 84, 87]],
+      ['Termo 3', [85, 82, 90, 87, 86]], ['Termo 4', [72, 75, 78, 70, 74]], ['Termo 5', [94, 96, 89, 91, 93]], ['Termo 6', [66, 63, 70, 68, 65]]];
+    const celda = v => `<td class="c" title="${v} % de las horas con turno" style="background:color-mix(in srgb, var(--blue) ${Math.round(8 + (v - 50) * 1.1)}%, var(--card))">${v >= 95 ? '⚠ ' : ''}${v} %</td>`;
+    const heat = `<div class="tscroll"><table class="heat"><tr><th>Línea</th>${['S50', 'S51', 'S52', 'S53', 'Enero'].map(s => `<th style="text-align:center">${s}</th>`).join('')}</tr>
+      ${CARGA.map(([l, vs]) => `<tr><td><b>${l}</b></td>${vs.map(celda).join('')}</tr>`).join('')}</table></div>
+      <div class="sub" style="margin-top:6px">Ocupación = horas de carga ÷ horas con turno. ⚠ = 95 % o más: no caben urgencias.</div>`;
+    return [
+      panel('Carga frente a capacidad · próximas semanas', 'ACC-03', 'Con la previsión vigente y los pedidos en cartera', heat, true),
+      panel('Escenarios de turnos para enero', 'INT-02', 'Decide Manuel Castro en la revisión del lunes 7 (R10)', tabla(['Escenario', ['Turnos', 1], ['E2', 1], 'Nota'], [
+        ['A · Tarrinas a Termo 4 y sin noche en Termo 1', '−21', '97 %', ojo('E2 sigue justa')],
+        ['B · A + bobina negra en E1 los sábados', '−15', '89 %', ok('propuesta del agente')],
+        ['C · Como ahora', '0', '97 %', mal('21 turnos con poca carga')],
+      ])),
+      panel('Fechas de los pedidos nuevos', 'INT-03', '14 de hoy: valida la fecha viable (R13) y Mónica la confirma al cliente (R14)', tabla(['Pedido', 'Producto', ['Miles', 1], 'Pide', 'Viable', ''], [
+        ['61901', 'Cesta 500 g', '42', 'Jue 10', 'Jue 10', estado.fechas ? ok('validada') : ok('en fecha')],
+        ['61903', 'Bandeja 2C', '18', 'Lun 7', 'Lun 7', estado.fechas ? ok('validada') : ok('en fecha')],
+        ['61905', 'Tarrina 1 kg', '9', 'Mié 9', 'Sáb 12', ojo('+3 días')],
+        ['61908', 'Cesta 250 g', '55', 'Vie 11', 'Mié 16', ojo('+5 días')],
+        ['61910', 'Tarrina 500 g', '24', 'Mar 8', 'Mié 16', ojo('+8 días')],
+        ['y 9 más', '', '', '', '', estado.fechas ? ok('validadas') : ok('en fecha')],
+      ])),
+      panel('Stock por segmento', 'ACC-08', 'Cobertura frente al objetivo y stock sin rotación (R11, R12)', tabla(['Segmento', ['Días', 1], ['Objetivo', 1], ['Exceso (t)', 1], ''], [
+        ['MTS A', '17', '15', '38', ojo('por encima')], ['MTS B', '24', '20', '41', ojo('por encima')],
+        ['MTS C', '41', '30', '52', mal('muy por encima')], ['MTO', '12', '7', '25', ojo('por encima')],
+      ]) + '<div class="sub" style="margin-top:6px">12 referencias sin movimiento en 6 meses (46 t): decide Manuel Jesús si se venden, se reprocesan o se deprecian.</div>'),
+      panel('Temporales de enero', 'ACC-05', 'Reserva de ciclo por familia, calculada al cerrar la previsión (R08)', tabla(['Familia', ['Horas', 1], ['vs diciembre', 1]], [
+        ['Cestas 500 g', '610', '+4 %'], ['Cestas 250 g', '540', '+12 %'], ['Bandeja 2C', '420', '−9 %'], ['Tarrina 500 g', '260', '0 %'], ['Tarrina 1 kg', '180', '−18 %'],
+      ])),
+      panel('Pedidos propuestos para saldar', '', 'Regla común: servidos al 95 % o más y sin movimiento en 15 días (R16)',
+        `<div class="between" style="margin-top:10px"><span class="big mono">9</span><span class="sub">Mónica los valida el viernes; Planificación queda avisada</span></div>`),
+    ];
+  },
+  nec: () => [
+    panel('Cobertura de bobina por orden · 72 h', 'INT-05', 'Bobina fabricada o planificada frente al arranque de cada orden (R18)', tabla(['Línea', 'Orden', 'Arranca', 'Bobina', ''], [
+      ['Termo 2', 'OF-4418', estado.bobina ? 'Mié 14:30' : 'Hoy 14:30', estado.bobina ? 'Cristal · lista' : 'Cristal · E1 · 21:00', estado.bobina ? ok('lista') : mal('sin bobina')],
+      ['Termo 3', 'OF-4421', 'Mié 13:00', 'Cristal · E2 · 60 % hecha', ojo('en riesgo')],
+      ['Termo 5', 'Pedido 61872', 'Mié 22:00', 'Negro · en stock', ok('lista')],
+      ['Termo 4', 'OF-4428', 'Mié 12:00', 'Cristal · en stock', ok('lista')],
+      ['Termo 1', 'OF-4430', estado.molde ? 'Mié 10:00' : 'Mié 04:00', 'Cristal · en stock', ok('lista')],
+    ])),
+    panel('Stock de bobina por calidad', '', 'Frente a lo que piden los termos en las próximas 72 h · cobertura mínima: 8 h de termo', tabla(['Calidad', ['Stock (t)', 1], ['Necesidad 72 h (t)', 1], ['Cubre', 1], ''], [
+      ['Cristal', '38', '52', '52 h', ojo('E1 parada')], ['Negro', '21', '18', '+72 h', ok('cubierta')],
+    ])),
+    panel('Faltas de materia prima y auxiliares', 'INT-05', 'Del MRP, revisadas a diario por el agente (R19, R20)', tabla(['Material', 'Falta el', ['Cantidad', 1], 'Acción', 'Quién', ''], [
+      ['Cajas 600×400', 'Vie 4', '1.200 uds', 'Pedido urgente: llega el jueves', 'Bárbara', ok('resuelta')],
+      ['Film estirable', 'Mié 9', '40 bobinas', 'Adelantar el pedido abierto', 'Bárbara', ojo('pendiente')],
+      ['ABS en granza', 'Lun 14', '2 t', 'En plazo con el pedido actual', '—', ok('en plazo')],
+    ])),
+    panel('Referencias MTS en riesgo de rotura · 7 días', 'ACC-08', 'Cobertura por debajo de lo que se tarda en reponer (R17)', tabla(['Referencia', 'Seg.', ['Cubre', 1], 'Se rompe', 'Acción', ''], [
+      ['Cesta 500 g · 21455', 'A', '3 días', 'Lun 7', '18 t en Termo 4 el viernes', estado.stock ? ok('orden creada') : ojo('en tu bandeja')],
+      ['Cesta 250 g · 21310', 'B', '5 días', 'Mié 9', 'Va en la propuesta de la S50', ok('cubierta')],
+      ['Bandeja 2C · 30512', 'A', '6 días', 'Jue 10', 'OF-4444 ya planificada', ok('cubierta')],
+    ]) + '<div class="sub" style="margin-top:6px">Además: 6 propuestas de fabricación de PT en GIO pendientes de convertir en órdenes.</div>'),
+  ],
+  prog: () => [
+    `<section class="card pad full"><div class="between"><div><h3 class="ptitle">Programa · extrusoras y termos</h3>
+      <div class="sub">Hoy martes 1 a viernes 4, 06:00 · zona congelada: 48 h · la secuencia de extrusión va encadenada a la de los termos (ACC-12)</div></div>
+      <div class="row">${pill('ACC-12: la propuesta de la S50 tiene 3 cambios menos', 't-teal wrap')}<button class="btn small">Ver propuesta S50</button>
+      <button class="btn small primary" id="pubS50" ${estado.s50 ? 'disabled' : ''}>${estado.s50 ? 'Programa S50 publicado ✓' : 'Publicar programa S50'}</button></div></div>
+      <div class="gantt-scroll"><div class="gantt" id="gantt">${gantt()}</div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--g-c500)"></i>Cesta 500 g</span><span><i class="sw" style="background:var(--g-c250)"></i>Cesta 250 g</span>
+      <span><i class="sw" style="background:var(--g-band)"></i>Bandeja 2C</span><span><i class="sw" style="background:var(--g-tarr)"></i>Tarrina</span>
+      <span><i class="sw" style="background:var(--g-cristal)"></i>Bobina cristal</span><span><i class="sw" style="background:var(--g-negro)"></i>Bobina negro</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 7px)"></i>Cambio</span>
+      <span><i class="sw" style="border:1.5px dashed var(--orange);background:var(--g-prop)"></i>Propuesta pendiente</span>
+      <span>${ok('bobina lista')} ${ojo('en riesgo')} ${mal('sin bobina')}</span></div>
+      <div class="detail" id="detalle">Pulsa una orden para ver su detalle.</div></section>`,
+    panel('Semana 50: programa actual frente a la propuesta', 'ACC-12', 'Publicar el viernes 4 (R21)', tabla(['', ['Actual', 1], ['Propuesta', 1]], [
+      ['Cambios de molde (4 h)', '14', '12'], ['Cambios de altura (1 h)', '12', '11'], ['Cambios de calidad en termos (1 h)', '5', '5'],
+      ['Cambios de calidad en extrusoras', '9', '8'], ['Horas de cambio en termos', '73', '64'], ['Pedidos fuera de fecha', '2', '1'],
+    ])),
+    panel('Urgencias de la semana', 'INT-04', 'Objetivo: 2 o menos dentro de la zona congelada (R22, R23)', tabla(['Pedido', 'Pide', 'Zona', 'Impacto', 'Estado'], [
+      ['61872', 'Mónica', 'Fuera', '+4 h de cambio', estado.urgencia ? ok('aceptada') : estado.hechos.u1 ? mal('rechazada') : ojo('pendiente')],
+      ['61790', 'Manuel Jesús', 'Congelada', '1 pedido fuera de fecha', estado.escala ? pill('escalada a Manuel Castro', 't-blue') : ojo('pendiente')],
+      ['61733', 'Mónica', 'Congelada', '+8 h de cambio', mal('rechazada el lunes')],
+      ['61701', 'Mónica', 'Fuera', 'Sin impacto', ok('aceptada el lunes')],
+    ])),
+    panel('Próximos cambios · 48 h', '', 'Molde y maquinista listos para cada cambio (con Juan Manuel)', tabla(['Línea', 'Cuándo', 'Cambio', 'Molde', 'Maquinista'], [
+      ['Termo 1', estado.molde ? 'Mié 06:00' : 'Mié 00:00', 'Molde M-108 → M-131', estado.molde ? ok('a las 06:00') : mal('en mantenimiento'), ok('sí')],
+      ['Termo 4', 'Mié 08:00', 'Molde M-210 → M-215', ok('listo'), ojo('coincide con Termo 5')],
+      ['Termo 3', 'Mié 12:00', 'Altura', ok('listo'), ok('sí')],
+      ['Termo 5', 'Mié 22:00', 'Molde (urgencia)', estado.urgencia ? ok('listo') : pill('si se acepta', 't-grey'), ok('sí')],
+      ['E1', 'Mar 21:00', 'Calidad cristal → negro', '—', ok('sí')],
+    ])),
+    panel('Tiempos por actualizar en el maestro', '', 'Medidos en los partes frente a lo que hay en R2M (R24, Juan Manuel)', tabla(['Línea', 'Tiempo', ['Maestro', 1], ['Medido', 1], ['Veces', 1]], [
+      ['Termo 3', 'Cambio de altura', '1,0 h', '1,4 h', '5'], ['Termo 5', 'Ciclo Cesta 250 g', '6,2 s', '6,6 s', '12'],
+    ])),
+  ],
+  lib: () => {
+    const ORD = [
+      ['OF-4418', 'Termo 2', estado.bobina ? 'Mié 14:30' : 'Hoy 14:30', !!estado.bobina, true, true, true],
+      ['OF-4427', 'Termo 6', 'Mié 02:00', true, true, true, true],
+      ['OF-4430', 'Termo 1', estado.molde ? 'Mié 10:00' : 'Mié 04:00', true, true, !!estado.molde, true],
+      ['OF-4428', 'Termo 4', 'Mié 12:00', true, true, true, 'ojo'],
+      ['OF-4421', 'Termo 3', 'Mié 13:00', 'ojo', true, true, true],
+    ];
+    const ic = v => v === true ? ok('sí') : v === 'ojo' ? ojo('justo') : mal('no');
+    const filas = ORD.map(([o, l, a, b, m, mo, p]) => {
+      const listo = [b, m, mo, p].every(v => v === true), lib = estado.liberadas[o];
+      return [`<b>${o}</b>`, l, a, ic(b), ic(m), ic(mo), ic(p),
+        lib ? ok('liberada') : `<button class="btn small ${listo ? 'primary' : ''}" data-lib="${o}" ${listo ? '' : 'disabled'}>Liberar</button>`];
+    });
+    return [
+      panel('Estado de la planta ahora', '', 'Martes 1 a las 08:12 · de los partes de producción', tabla(['Línea', 'Estado', 'Desde', 'Qué'], [
+        ['E1', mal('parada'), '08:00', 'Avería en el tornillo · vuelve hacia las 13:00'], ['E2', ok('en marcha'), '06:00', 'Cristal para Termo 3'],
+        ['Termo 1', ok('en marcha'), '06:00', 'OF-4402 · Tarrina 1 kg'], ['Termo 2', ok('en marcha'), '06:00', 'OF-4410 · Cesta 500 g'],
+        ['Termo 3', ok('en marcha'), '06:00', 'OF-4405 · Bandeja 2C'], ['Termo 4', ok('en marcha'), '06:00', 'OF-4412 · Cesta 250 g'],
+        ['Termo 5', ok('en marcha'), '06:00', 'OF-4431 · Cesta 250 g'], ['Termo 6', ok('en marcha'), '06:00', 'OF-4407 · Tarrina 500 g · sin turno de noche a las 18:00'],
+      ])),
+      panel('Órdenes que arrancan en las próximas 24 h', '', 'Solo se liberan con todo confirmado (R25 Juan Manuel, R26 tú)', tabla(['Orden', 'Línea', 'Arranca', 'Bobina', 'Material', 'Molde', 'Personas', ''], filas)),
+      panel('Horas perdidas en la liberación', '', 'Diciembre hasta hoy frente a la media mensual de los últimos 12 meses', tabla(['Causa', ['Diciembre', 1], ['Media mes', 1]], [
+        ['Molde no listo en la zona de cambio', '0,0 h', '6,7 h'], ['Falta de abastecimiento del carretillero', '0,4 h', '5,6 h'], ['Espera de cambio por falta de personal', '1,2 h', '8,7 h'],
+      ])),
+    ];
+  },
+  seg: () => {
+    const CAUSAS = [['Secuencia y urgencias', 14], ['Bobina y material', 13], ['Capacidad', 9], ['Previsión', 8], ['Logística', 5], ['Cambio del cliente', 3], ['Sin causa todavía', 9]];
+    const max = Math.max(...CAUSAS.map(c => c[1]));
+    const barras = CAUSAS.map(([c, n]) => `<div class="hb" title="${c}: ${n} atrasos"><span>${c}</span><div class="tr"><i class="${c.startsWith('Sin') ? 'gris' : ''}" style="width:${n / max * 100}%"></i></div><b class="mono">${n}</b></div>`).join('');
+    const R = [['61655', 'Proteína', 'Jue 3', 'Bobina de E1', 'Recuperable en Termo 3', 'g'], ['61702', 'Agricultura', 'Vie 4', 'Capacidad de Termo 2', 'Recuperable', 'g'],
+      ['61688', 'Industria', 'Jue 3', 'Molde en mantenimiento', 'Nueva fecha: lun 7', 'a'], ['61711', 'Agricultura', 'Vie 4', 'Bobina negra de E2', 'Nueva fecha: mar 8', 'a'],
+      ['61695', 'Proteína', 'Mié 2', 'Urgencia anterior', 'Nueva fecha: jue 3', 'a']];
+    return [
+      panel('Pedidos en riesgo', 'ACC-11', 'Van a llegar tarde a su fecha confirmada esta semana (R28, R29)', tabla(['Pedido', 'Fecha', 'Causa', 'Acción'],
+        R.map(([p, s, f, c, a, t]) => [`<b>${p}</b><div class="sub">${s}</div>`, f, c, estado.riesgo ? ok(t === 'g' ? 'recuperado' : 'enviado a Mónica') : (t === 'g' ? ok(a) : ojo(a))]))),
+      panel('Atrasos de noviembre por causa', 'ACC-10', '61 atrasos; 52 con causa. Se revisan el jueves 10 (R30)', `<div style="margin-top:10px">${barras}</div>`),
+      panel('Calidad del dato', '', 'Lo que falta para que los KPIs sean fiables', tabla(['Qué', ['Cuántos', 1], 'Quién', ''], [
+        ['Paradas sin clase en los partes', '4 (3,5 h)', 'Jefes de turno (R27)', estado.dato ? ok('avisados') : ojo('hoy')],
+        ['Materiales sin segmento ni estrategia', '3', 'Victoriano (R12)', ojo('pendiente')],
+        ['Pedidos sin fecha confirmada', '2', 'Mónica (R14)', ojo('pendiente')],
+        ['Agotados sin motivo', '0', 'Mónica (R07)', ok('al día')],
+      ])),
+      panel('Urgencias de logística', 'INT-06', 'Las gestiona Mónica en O2C; aquí solo para saberlo', tabla(['Pedido', 'Qué', 'Cómo se ha resuelto'], [
+        ['61840', 'Sale con stock', 'Carga adelantada al jueves'], ['61822', 'Cliente pide 2 días antes', 'Ruta compartida, sin coste extra'], ['61797', 'Entrega urgente', 'Camión dedicado'],
+      ])),
+    ];
+  },
 };
 
-function pintarTodo() { pintarResumen(); pintarChips(); pintarItems(); pintarGantt(); pintarTablas(); }
+// ================================================================ pestañas
+function pintarResumen() {
+  const p = pendientes(), hoy = p.filter(i => i.nivel === 'hoy').length;
+  const urg = p.filter(i => i.tipo === 'urgencia').length, bob = p.filter(i => i.tipo === 'bobina').length;
+  document.getElementById('resumen').innerHTML =
+    `Martes 1 de diciembre · semana 49 · Te toca: <b>${pl(p.length, 'decisión', 'decisiones')}</b> (${hoy} ${hoy === 1 ? 'vence' : 'vencen'} hoy) · ` +
+    `<b>${pl(urg, 'urgencia', 'urgencias')}</b> · <b>${pl(bob, 'orden sin bobina', 'órdenes sin bobina')}</b>. ` + (p.length ? 'De lo tuyo, nada va tarde.' : 'Lo tienes todo al día.');
+}
+function pintarTabs() {
+  const n = f => pendientes().filter(i => !f || i.fase === f).length;
+  const tabs = [['hoy', 'Mi día', n()]].concat(FASES.map(f => [f.id, f.nom, n(f.id)]));
+  document.getElementById('tabs').innerHTML = tabs.map(([id, t, c]) =>
+    `<button class="tab" role="tab" aria-selected="${estado.tab === id}" data-tab="${id}">${t}<span class="count ${c ? '' : 'zero'}">${c}</span></button>`).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => irA(b.dataset.tab));
+}
+function vistaHoy() {
+  const comp = COMPROMISOS.map(([w, q, r, f, [s, c]]) => `<div class="li"><div class="when">${w}</div>
+    <div><div class="what">${q}</div><div class="note">${r} · <button class="lnk" data-ir="${f}">${fase(f).nom} →</button></div></div>${pill(s, c)}</div>`).join('');
+  const conv = CONV.map(([ini, who, msg, f, link, bot]) => `<div class="conv"><div class="avatar ${bot ? 'bot' : ''}">${ini}</div>
+    <div><div class="who">${who}</div><div class="msg">${msg}</div><div class="link">${link} · ${fase(f).nom}</div></div></div>`).join('');
+  const fases = FASES.map(f => {
+    const c = pendientes().filter(i => i.fase === f.id).length;
+    return `<section class="card pad" id="f-${f.id}"><div class="between"><div class="row"><h2>${f.nom}</h2><span class="count ${c ? '' : 'zero'}">${c}</span>
+      <span class="sub">${f.largo}</span></div><button class="btn small" data-ir="${f.id}">Abrir ${f.nom} →</button></div>
+      <div class="fase-blk">${alertasDe(f.id)}${kpisDe(f.id)}</div></section>`;
+  }).join('');
+  return `<div class="grid-2"><section class="card pad"><div class="between"><h2>Mis compromisos</h2><span class="sub">15 responsabilidades · 0 vencidas</span></div><div class="list">${comp}</div></section>
+    <section class="card pad" id="conversaciones"><div class="between"><h2>Conversaciones</h2><span class="sub">equipo y agentes</span></div><div class="list">${conv}</div></section></div>${fases}`;
+}
+function vistaFase(f) {
+  const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
+  return `<section class="card pad"><div class="between"><div><h2>${f.largo}</h2><div class="sub">${f.que}</div></div></div>
+      ${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana'], resp)}
+      <div class="fase-blk">${alertasDe(f.id)}${kpisDe(f.id)}</div></section>
+    <div class="panels">${PANELES[f.id]().join('')}</div>`;
+}
+function pintar() {
+  kpiSeq = 0;
+  pintarResumen(); pintarTabs();
+  const c = document.getElementById('contenido');
+  c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
+  bindItems(c); bindTiles(c); bindGantt(c);
+  c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
+  c.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { estado.liberadas[b.dataset.lib] = true; pintar(); });
+  const pub = document.getElementById('pubS50'); if (pub) pub.onclick = () => { estado.s50 = true; COMPROMISOS[4][4] = ['Hecho', 't-green']; pintar(); };
+}
+function irA(tab) {
+  estado.tab = tab; history.replaceState(null, '', '#' + tab); pintar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 document.getElementById('empezar').onclick = () => {
-  estado.filtro = 'todo'; pintarTodo();
   const primero = pendientes()[0]; if (!primero) return;
+  estado.tab = 'hoy'; history.replaceState(null, '', '#hoy'); pintar();
   const el = document.getElementById('it-' + primero.id);
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
 };
-document.getElementById('recuperar').onclick = () => { estado.hechos.s1 = ITEMS.find(i => i.id === 's1').acts[0][2]; aplicarEfecto('riesgo'); pintarTodo(); };
-document.getElementById('aMonica').onclick = document.getElementById('recuperar').onclick;
-document.getElementById('pubS50').onclick = () => { document.getElementById('pubS50').textContent = 'Programa S50 publicado ✓'; COMPROMISOS[4][3] = ['Hecho', 't-green']; pintarCompromisos(); };
-pintarCompromisos(); pintarKpis(); pintarTodo();
+document.getElementById('btnConv').onclick = () => { irA('hoy'); setTimeout(() => document.getElementById('conversaciones').scrollIntoView({ behavior: 'smooth' }), 50); };
+const inicial = location.hash.slice(1);
+if (inicial === 'hoy' || FASES.some(f => f.id === inicial)) estado.tab = inicial;
+pintar();
 </script>
 </body>
 </html>

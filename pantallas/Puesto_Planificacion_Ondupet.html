@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Puesto de planificación</title>
+<title>Celeste · Planificación</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 :root {
-  --bg: #f5f6f8; --card: #ffffff; --line: #e5e8ec; --line-2: #eef0f3;
-  --ink: #1d2733; --ink-2: #445163; --muted: #6b7684;
-  --navy: #2d4a62; --navy-ink: #ffffff; --accent: #d9622b;
-  --red: #c0392b; --red-bg: #fdecea; --orange: #c2620f; --orange-bg: #fdf0e3;
-  --purple: #6d3fd4; --purple-bg: #f2edfd; --blue: #1d5b7a; --blue-bg: #e6f0f6;
+  --bg: #f2f4f7; --card: #ffffff; --line: #e3e8ef; --line-2: #eef2f6;
+  --ink: #1c2b3a; --ink-2: #44546a; --muted: #6b7a8c;
+  --navy: #2f6aa7; --navy-ink: #ffffff; --accent: #4a8fd1;
+  --top: #9ccbe9; --top-ink: #17324d; --eyebrow: #2f6db0;
+  --hero-a: #f7fafd; --hero-b: #e8f1fb; --chip: #e8ecfb; --chip-ink: #3b4aa0; --send: #aebcf0;
+  --red: #c0392b; --red-bg: #fdecea; --orange: #c0631a; --orange-bg: #fdf0e3;
+  --purple: #6d3fd4; --purple-bg: #efeafd; --blue: #2f6db0; --blue-bg: #e8f1fb;
   --teal: #0f766e; --teal-bg: #e3f4f1; --amber: #a86a0c; --amber-bg: #fcf3de;
   --green: #1f7a4d; --green-bg: #e6f4ec;
   --g-cristal: #cfe2f1; --g-negro: #cfd3da; --g-c500: #d7e6f6; --g-c250: #dcefe3;
@@ -23,9 +25,11 @@
   :root:not([data-theme="light"]) {
     --bg: #0f141a; --card: #161d25; --line: #28313c; --line-2: #1f2730;
     --ink: #e6eaf0; --ink-2: #b9c2ce; --muted: #8d98a6;
-    --navy: #5b86a8; --navy-ink: #0f141a; --accent: #f08a52;
+    --navy: #6ea4d8; --navy-ink: #0f141a; --accent: #7fb6e6;
+    --top: #1b3247; --top-ink: #dbe8f5; --eyebrow: #8fbce6;
+    --hero-a: #18212b; --hero-b: #1b2a3a; --chip: #262d4a; --chip-ink: #b7c2f5; --send: #4a5899;
     --red: #f07167; --red-bg: #3a1f1f; --orange: #f0a35e; --orange-bg: #3a2a1a;
-    --purple: #b09af5; --purple-bg: #2a2340; --blue: #7fb6d6; --blue-bg: #1b2c38;
+    --purple: #b09af5; --purple-bg: #2a2340; --blue: #8fbce6; --blue-bg: #1b2c38;
     --teal: #5fc7b8; --teal-bg: #16302d; --amber: #e7b65a; --amber-bg: #352a14;
     --green: #6fcf97; --green-bg: #17301f;
     --g-cristal: #22405a; --g-negro: #353b45; --g-c500: #24405e; --g-c250: #23412f;
@@ -36,9 +40,11 @@
 :root[data-theme="dark"] {
   --bg: #0f141a; --card: #161d25; --line: #28313c; --line-2: #1f2730;
   --ink: #e6eaf0; --ink-2: #b9c2ce; --muted: #8d98a6;
-  --navy: #5b86a8; --navy-ink: #0f141a; --accent: #f08a52;
+  --navy: #6ea4d8; --navy-ink: #0f141a; --accent: #7fb6e6;
+  --top: #1b3247; --top-ink: #dbe8f5; --eyebrow: #8fbce6;
+  --hero-a: #18212b; --hero-b: #1b2a3a; --chip: #262d4a; --chip-ink: #b7c2f5; --send: #4a5899;
   --red: #f07167; --red-bg: #3a1f1f; --orange: #f0a35e; --orange-bg: #3a2a1a;
-  --purple: #b09af5; --purple-bg: #2a2340; --blue: #7fb6d6; --blue-bg: #1b2c38;
+  --purple: #b09af5; --purple-bg: #2a2340; --blue: #8fbce6; --blue-bg: #1b2c38;
   --teal: #5fc7b8; --teal-bg: #16302d; --amber: #e7b65a; --amber-bg: #352a14;
   --green: #6fcf97; --green-bg: #17301f;
   --g-cristal: #22405a; --g-negro: #353b45; --g-c500: #24405e; --g-c250: #23412f;
@@ -47,23 +53,25 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button { font: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
-.wrap { max-width: 1440px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); min-width: 0; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+.stack { display: grid; gap: 14px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); min-width: 0; }
 .pad { padding: 16px 18px; }
-h1 { font-size: 26px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+h1 { font-size: 26px; line-height: 1.2; margin: 4px 0 0; font-weight: 700; letter-spacing: -.01em; }
 h1 em { font-style: normal; color: var(--accent); }
-h2 { font-size: 16px; margin: 0; font-weight: 700; }
-h3.ptitle { font-size: 14.5px; margin: 0; font-weight: 700; }
+h2 { font-size: 15px; margin: 0; font-weight: 700; }
+h3.ptitle { font-size: 14px; margin: 0; font-weight: 700; }
 .sub { color: var(--muted); font-size: 12px; font-weight: 500; }
 .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 9px; padding: 7px 12px; font-weight: 600; font-size: 13px; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 13px; }
 .btn:hover:not(:disabled) { border-color: var(--muted); }
 .btn.primary { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
-.btn.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+.btn.small { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+.lnk { border: 0; background: none; padding: 0; color: var(--eyebrow); font-size: 12px; font-weight: 600; }
 .pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 8px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 td .pill, .pill.wrap { white-space: normal; }
 .count { min-width: 20px; height: 20px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--red); color: #fff; font-size: 11.5px; font-weight: 700; padding: 0 6px; }
@@ -73,36 +81,102 @@ td .pill, .pill.wrap { white-space: normal; }
 .t-teal { color: var(--teal); background: var(--teal-bg); } .t-amber { color: var(--amber); background: var(--amber-bg); }
 .t-green { color: var(--green); background: var(--green-bg); } .t-grey { color: var(--ink-2); background: var(--line-2); }
 .mono { font-variant-numeric: tabular-nums; }
-.stack { display: grid; gap: 16px; min-width: 0; }
-.empty { color: var(--muted); padding: 16px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; }
+.empty { color: var(--muted); padding: 14px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; font-size: 13px; }
+.ico { width: 30px; height: 30px; border-radius: 8px; display: inline-grid; place-items: center; flex: none; }
+.ico.azul { background: var(--blue-bg); color: var(--blue); } .ico.naranja { background: var(--orange-bg); color: var(--orange); }
+.ico.morado { background: var(--purple-bg); color: var(--purple); } .ico.verde { background: var(--green-bg); color: var(--green); }
 
-/* cabecera y pestañas */
-.hero { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
-.hero p { margin: 4px 0 0; color: var(--ink-2); }
-.hero b { color: var(--ink); }
-.iconbtn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; position: relative; color: var(--ink); }
-.iconbtn .count { position: absolute; top: -7px; right: -7px; height: 18px; min-width: 18px; font-size: 10.5px; background: var(--accent); }
-.tabs { display: flex; gap: 4px; overflow-x: auto; margin-top: 14px; padding-bottom: 2px; scrollbar-width: thin; }
-.tab { border: 1px solid transparent; background: var(--line-2); color: var(--ink-2); border-radius: 10px; padding: 7px 12px; font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.tab[aria-selected="true"] { background: var(--navy); color: var(--navy-ink); }
-.tab[aria-selected="true"] .count.zero { background: rgba(255,255,255,.2); color: var(--navy-ink); }
+/* barra superior de Celeste */
+.topbar { background: var(--top); color: var(--top-ink); }
+.tb { max-width: 1440px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 18px; min-height: 52px; }
+.logo { display: flex; align-items: center; gap: 10px; flex: none; }
+.logo .c { width: 32px; height: 32px; border-radius: 99px; background: #fff; color: #2f6db0; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.logo b { display: block; font-size: 17px; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.logo small { display: block; font-size: 10.5px; color: var(--top-ink); }
+.tnav { display: flex; gap: 2px; align-self: stretch; overflow-x: auto; }
+.tnav a { display: flex; align-items: center; padding: 0 12px; font-weight: 600; font-size: 13.5px; color: var(--top-ink); text-decoration: none; white-space: nowrap; }
+.tnav a.on { background: rgba(255,255,255,.45); font-weight: 700; }
+.tb .sp { flex: 1; }
+.pillbtn { background: #fff; color: #2f6db0; border: 0; border-radius: 99px; padding: 7px 14px; font-weight: 600; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.roundbtn { width: 32px; height: 32px; border-radius: 99px; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.3); display: grid; place-items: center; color: var(--top-ink); }
+.user { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+.user .av { width: 30px; height: 30px; border-radius: 99px; background: #fff; color: #2f6db0; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+/* barra de contexto */
+.subbar { background: var(--card); border-bottom: 1px solid var(--line); }
+.sb { max-width: 1440px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+.crumb { color: var(--muted); margin-right: 8px; }
+.crumb b { color: var(--ink); }
+.crumb button { border: 0; background: none; padding: 0; color: var(--muted); font: inherit; }
+.sel { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 11.5px; color: var(--muted); }
+.sel select { border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); padding: 3px 2px; }
+.fecha { margin-left: auto; color: var(--ink-2); display: flex; gap: 6px; align-items: center; }
+@media (max-width: 760px) { .user span, .pillbtn span, .logo small { display: none; } .tb { gap: 10px; } }
+
+/* cabecera */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; background: linear-gradient(90deg, var(--hero-a), var(--hero-b)); padding: 20px 22px; }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--eyebrow); text-transform: uppercase; }
+.hero p { margin: 6px 0 0; color: var(--ink-2); }
+.hero p b { color: var(--ink); }
+.fecha2 { font-size: 12px; color: var(--ink-2); margin-top: 16px; display: flex; gap: 6px; align-items: center; }
+.nota { color: var(--orange); font-size: 12.5px; margin-top: 8px; }
+.nota .lnk { color: var(--orange); text-decoration: underline; font-size: 12.5px; }
+.askbox { display: flex; align-items: center; border: 1.5px solid var(--eyebrow); border-radius: 22px; padding: 4px 4px 4px 14px; background: var(--card); margin-top: 10px; }
+.askbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); padding: 6px 0; }
+.send { width: 34px; height: 34px; border-radius: 12px; background: var(--send); border: 0; color: #fff; display: grid; place-items: center; }
+.chips2 { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chip2 { background: var(--chip); color: var(--chip-ink); border: 0; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+.respuesta { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: none; }
+.respuesta.on { display: block; }
+.respuesta ul { margin: 4px 0 0; padding-left: 18px; }
+.askfoot { font-size: 10.5px; color: var(--muted); margin-top: 8px; }
+
+/* resumen */
+.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .sums { grid-template-columns: minmax(0, 1fr); } }
+.sum { text-align: left; padding: 14px 16px; display: grid; gap: 6px; align-content: start; color: var(--ink); }
+.sum .hd { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 13.5px; }
+.sum .hd .chev { margin-left: auto; color: var(--muted); }
+.sum .num { font-size: 26px; font-weight: 700; line-height: 1.1; }
+.sum .num small { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-left: 6px; }
+.sum .foot2 { font-size: 12px; color: var(--eyebrow); }
+.minibar { display: grid; grid-template-columns: 70px minmax(0, 1fr) 20px; gap: 8px; align-items: center; font-size: 11px; color: var(--muted); }
+.minibar i { height: 4px; border-radius: 99px; background: var(--line-2); display: block; position: relative; }
+
+/* procesos */
+.procs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 1180px) { .procs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .procs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.proc { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card); text-align: left; display: grid; gap: 4px; align-content: start; color: var(--ink); }
+.proc:hover { border-color: var(--eyebrow); }
+.proc[aria-selected="true"] { border-color: var(--eyebrow); background: var(--blue-bg); box-shadow: inset 0 0 0 1px var(--eyebrow); }
+.proc .pn { font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.proc .pf { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.proc .pk { font-size: 11.5px; color: var(--ink-2); }
 
 /* rejillas */
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.fase-blk { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
-.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.main-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.side { display: grid; gap: 14px; position: sticky; top: 12px; }
+.fase-blk { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 10px; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .panels .full { grid-column: 1 / -1; }
-@media (max-width: 1080px) { .grid-2, .fase-blk, .panels { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) { .main-row, .fase-blk, .panels { grid-template-columns: minmax(0, 1fr); } .side { position: static; } }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--card); padding: 5px 10px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--blue-bg); color: var(--eyebrow); }
+.grp { border-top: 1px solid var(--line-2); padding-top: 14px; margin-top: 14px; }
+.grp:first-of-type { border-top: 0; margin-top: 10px; padding-top: 0; }
+.ttl { display: flex; align-items: center; gap: 10px; }
 
 /* alertas */
 .items { display: grid; gap: 10px; }
-.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 16px; position: relative; background: var(--card); }
+.item { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 12px 16px; position: relative; background: var(--card); }
 .item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c, var(--line)); }
 .item.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
 .item .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
-.item h3 { font-size: 14.5px; margin: 6px 0 3px; font-weight: 700; }
+.item h3 { font-size: 14px; margin: 6px 0 3px; font-weight: 700; }
 .item .ctx { color: var(--ink-2); margin: 0; font-size: 13px; }
-.item .prop { margin: 8px 0 0; padding: 8px 10px; border-radius: 9px; background: var(--line-2); font-size: 13px; }
+.item .prop { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--line-2); font-size: 13px; }
 .item .imp { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .item .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 .item.done { opacity: .72; }
@@ -111,12 +185,11 @@ td .pill, .pill.wrap { white-space: normal; }
 
 /* listas */
 .list { display: grid; margin-top: 8px; }
-.li { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); align-items: start; }
+.li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); align-items: start; }
 .li:first-child { border-top: 0; }
 .li .when { font-size: 12px; font-weight: 700; color: var(--ink-2); line-height: 1.25; }
 .li .what { font-size: 13px; font-weight: 600; }
 .li .note { font-size: 12px; color: var(--muted); }
-.li button.lnk { border: 0; background: none; padding: 0; color: var(--blue); font-size: 12px; font-weight: 600; }
 .conv { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-2); }
 .conv:first-child { border-top: 0; }
 .avatar { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--blue-bg); color: var(--blue); }
@@ -132,12 +205,10 @@ th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; p
 td { padding: 7px 6px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
 td.num, th.num { text-align: right; }
-tr.tu td { background: var(--line-2); }
+tr.tu td { background: var(--blue-bg); }
 .bar { height: 8px; border-radius: 99px; background: var(--line-2); overflow: hidden; margin-top: 6px; }
 .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--navy); }
 .big { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
-
-/* pasos del ciclo */
 .steps { display: grid; gap: 0; margin-top: 10px; }
 .step { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; padding: 8px 0; position: relative; }
 .step .dot { width: 12px; height: 12px; border-radius: 99px; border: 2px solid var(--navy); background: var(--card); margin-top: 3px; z-index: 1; }
@@ -145,17 +216,14 @@ tr.tu td { background: var(--line-2); }
 .step:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 22px; bottom: -6px; width: 2px; background: var(--line); }
 .step .what { font-weight: 600; font-size: 13px; }
 .step .note { font-size: 12px; color: var(--muted); }
-
-/* mapa de carga */
 .heat td.c { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; border: 2px solid var(--card); border-radius: 6px; }
-/* barras horizontales */
 .hb { display: grid; grid-template-columns: 150px minmax(0, 1fr) 34px; gap: 10px; align-items: center; padding: 5px 0; font-size: 12.5px; }
 .hb .tr { height: 12px; border-radius: 0 4px 4px 0; background: var(--line-2); position: relative; }
 .hb .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--navy); border-radius: 0 4px 4px 0; }
 .hb .tr i.gris { background: var(--muted); }
 
 /* programa */
-.gantt-scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.gantt-scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
 .gantt { min-width: 980px; position: relative; }
 .g-head, .g-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); }
 .g-head { border-bottom: 1px solid var(--line); background: var(--line-2); }
@@ -169,10 +237,10 @@ tr.tu td { background: var(--line-2); }
 .g-row.sep { border-bottom: 2px solid var(--line); }
 .g-track { position: relative; height: 44px; }
 .g-grid { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--line-2); }
-.frozen { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(45,74,98,.05) 8px 16px); pointer-events: none; }
-.now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); z-index: 3; }
-.now span { position: absolute; top: 6px; left: 4px; font-size: 10.5px; font-weight: 700; color: var(--accent); white-space: nowrap; background: var(--line-2); padding: 0 3px; border-radius: 4px; }
-.blk { position: absolute; top: 6px; bottom: 6px; border-radius: 7px; border: 1px solid rgba(0,0,0,.06); padding: 3px 6px; font-size: 11px; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); background: var(--bg-blk, var(--g-c500)); text-align: left; }
+.frozen { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(47,106,167,.06) 8px 16px); pointer-events: none; }
+.now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--orange); z-index: 3; }
+.now span { position: absolute; top: 6px; left: 4px; font-size: 10.5px; font-weight: 700; color: var(--orange); white-space: nowrap; background: var(--line-2); padding: 0 3px; border-radius: 4px; }
+.blk { position: absolute; top: 6px; bottom: 6px; border-radius: 6px; border: 1px solid rgba(0,0,0,.06); padding: 3px 6px; font-size: 11px; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); background: var(--bg-blk, var(--g-c500)); text-align: left; }
 .blk small { display: block; color: var(--ink-2); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
 .blk.cambio { background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 7px); border-color: transparent; padding: 0; }
 .blk.averia { background: repeating-linear-gradient(135deg, var(--red-bg) 0 4px, transparent 4px 8px); border: 1px solid var(--red); color: var(--red); font-weight: 700; }
@@ -183,11 +251,11 @@ tr.tu td { background: var(--line-2); }
 .blk.riesgo { box-shadow: inset 0 0 0 2px var(--amber); }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--ink-2); align-items: center; }
 .sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
-.detail { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--line-2); font-size: 13px; }
+.detail { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--line-2); font-size: 13px; }
 
 /* KPIs */
 .kpi-col { display: grid; gap: 10px; align-content: start; }
-.tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; position: relative; display: grid; gap: 2px; align-content: start; background: var(--card); }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; position: relative; display: grid; gap: 2px; align-content: start; background: var(--card); }
 .tile .lab { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 .tile .per { font-size: 11px; color: var(--muted); }
 .tile .val { font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: 4px; }
@@ -205,7 +273,7 @@ tr.tu td { background: var(--line-2); }
 
 @media (max-width: 700px) {
   h1 { font-size: 22px; }
-  .li { grid-template-columns: 58px minmax(0, 1fr); }
+  .li { grid-template-columns: 54px minmax(0, 1fr); }
   .li > :last-child { grid-column: 2; justify-self: start; }
   .hb { grid-template-columns: 110px minmax(0, 1fr) 30px; }
 }
@@ -213,26 +281,46 @@ tr.tu td { background: var(--line-2); }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="tb">
+    <div class="logo"><span class="c">C</span><div><b>Celeste</b><small>Grupo Industrial</small></div></div>
+    <nav class="tnav" aria-label="Menú"><a href="#hoy" class="on">Inicio</a><a href="#hoy">Mi trabajo</a><a href="#hoy">Informes</a><a href="#hoy">Buzón</a></nav>
+    <span class="sp"></span>
+    <button class="pillbtn" id="btnPreguntar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Preguntar</span></button>
+    <button class="roundbtn" title="Lo que han hecho los agentes hoy" aria-label="Agentes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></button>
+    <div class="user"><span class="av">VP</span><span>Victoriano ▾</span></div>
+  </div>
+</header>
+<div class="subbar">
+  <div class="sb">
+    <span class="crumb" id="crumb"></span>
+    <label class="sel">Empresa <select aria-label="Empresa"><option>Ondupet</option><option disabled>MGT</option><option disabled>Ondupack Almendralejo</option><option disabled>Ondupack Navalmoral</option><option disabled>PDA</option><option disabled>Papresa</option></select></label>
+    <label class="sel">Rol <select aria-label="Rol"><option>Planificación</option></select></label>
+    <label class="sel">Proceso <select aria-label="Proceso"><option>P2R · Plan to Release</option></select></label>
+    <span class="fecha"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mar. 1 dic.</span>
+  </div>
+</div>
+
 <div class="wrap">
-  <header class="card pad">
-    <div class="hero">
-      <div>
-        <h1>¡Buenos días, <em>Victoriano</em>!</h1>
-        <p id="resumen"></p>
-      </div>
-      <div class="row">
-        <button class="btn primary" id="empezar">Empezar por lo primero →</button>
-        <button class="iconbtn" title="Avisos" aria-label="Avisos">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-        </button>
-        <button class="iconbtn" title="Conversaciones" aria-label="Conversaciones" id="btnConv">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-          <span class="count">5</span>
-        </button>
-      </div>
+  <section class="card hero">
+    <div>
+      <div class="eyebrow">Celeste · Planificación · Ondupet</div>
+      <h1>¡Buenos días, <em>Victoriano</em>!</h1>
+      <p id="resumen"></p>
+      <div class="fecha2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Martes, 1 de diciembre de 2026 · semana 49 · 08:12</div>
+      <div class="nota" id="nota"></div>
     </div>
-    <nav class="tabs" role="tablist" aria-label="Pestañas" id="tabs"></nav>
-  </header>
+    <div>
+      <div class="eyebrow">✦ Pregúntale a Celeste</div>
+      <form class="askbox" id="askForm">
+        <input id="askIn" placeholder="¿Qué tengo pendiente? ¿Qué ha hecho hoy el agente? Pregunta lo que quieras…" aria-label="Pregunta a Celeste">
+        <button class="send" aria-label="Enviar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button>
+      </form>
+      <div class="chips2" id="chips2"></div>
+      <div class="respuesta" id="respuesta" aria-live="polite"></div>
+      <div class="askfoot">Modo de ejemplo: contesta con las cifras de esta pantalla.</div>
+    </div>
+  </section>
 
   <main id="contenido" class="stack"></main>
 
@@ -291,7 +379,7 @@ const TIPOS = {
   servicio:   { t: 'Servicio',          c: 'var(--amber)',  cls: 't-amber' },
   prevision:  { t: 'Previsión',         c: 'var(--purple)', cls: 't-purple' },
   capacidad:  { t: 'Capacidad',         c: 'var(--teal)',   cls: 't-teal' },
-  liberacion: { t: 'Liberación',        c: 'var(--navy)',   cls: 't-grey' },
+  liberacion: { t: 'Liberación',        c: 'var(--navy)',   cls: 't-blue' },
   dato:       { t: 'Calidad del dato',  c: 'var(--muted)',  cls: 't-grey' },
 };
 const ITEMS = [
@@ -362,12 +450,13 @@ const ITEMS = [
     imp: [['−21 turnos', 't-green'], ['E2 sigue al 97 %', 't-red']],
     acts: [['Preparar para la revisión', 'ok', 'Lista para la revisión de capacidad del lunes con Manuel Castro.'], ['Ver escenarios', 'ver']] },
 ];
+// compromisos de la semana: cuándo, qué, responsabilidad, fase, estado, alerta que lo cierra
 const COMPROMISOS = [
-  ['Hoy', 'Resolver la bobina de la OF-4418', 'R18', 'nec', ['Vence hoy', 't-red']],
+  ['Hoy', 'Resolver la bobina de la OF-4418', 'R18', 'nec', ['Vence hoy', 't-red'], 'b1'],
   ['Mié 2<br>10:00', 'Reunión de consenso de demanda', 'R05', 'prev', ['Preparada', 't-green']],
   ['Jue 3', 'Cerrar la previsión de enero', 'R02', 'prev', ['En plazo', 't-grey']],
   ['Jue 3', 'Publicar los temporales de enero', 'R08', 'plan', ['Automático', 't-teal']],
-  ['Vie 4', 'Publicar el programa de la semana 50', 'R21', 'prog', ['Preparada', 't-green']],
+  ['Vie 4', 'Publicar el programa de la semana 50', 'R21', 'prog', ['Preparada', 't-green'], 's50'],
   ['Lun 7<br>12:00', 'Revisión de capacidad con Manuel Castro', 'R09', 'plan', ['Preparada', 't-green']],
   ['Jue 10', 'Analizar los atrasos de noviembre', 'R30', 'seg', ['En curso', 't-amber']],
   ['31 dic', 'Recalcular ABC/XYZ y estrategias', 'R12', 'plan', ['En plazo', 't-grey']],
@@ -436,7 +525,7 @@ const LINEAS = [
 ];
 
 // ================================================================ estado y utilidades
-const estado = { tab: 'hoy', hechos: {}, liberadas: {} };
+const estado = { tab: 'hoy', atencion: 'pend', hechos: {}, liberadas: {} };
 const pendientes = () => ITEMS.filter(i => !estado.hechos[i.id]);
 const fmt = (n, d) => {
   const [e, dec] = Math.abs(n).toFixed(d).split('.');
@@ -446,6 +535,15 @@ const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const fase = id => FASES.find(f => f.id === id);
 const pill = (t, c) => `<span class="pill ${c}">${t}</span>`;
 const ok = t => pill('✓ ' + t, 't-green'), mal = t => pill('✕ ' + t, 't-red'), ojo = t => pill('! ' + t, 't-amber');
+const compHecho = c => (c[5] && (c[5] === 's50' ? estado.s50 : estado.hechos[c[5]]));
+const ICO = {
+  lista: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  aviso: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  firma: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  mapa: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  chat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+};
 function tabla(cab, filas, opts = {}) {
   const th = cab.map(c => { const [t, n] = Array.isArray(c) ? c : [c]; return `<th class="${n ? 'num' : ''}">${t}</th>`; }).join('');
   const trs = filas.map(f => `<tr class="${f.cls || ''}">${(f.celdas || f).map((v, i) => {
@@ -470,16 +568,16 @@ function tarjeta(i) {
             : `<div class="acts">${i.acts.map(([x, k], n) => `<button class="btn small ${n === 0 ? 'primary' : ''}" data-id="${i.id}" data-n="${n}">${x}</button>`).join('')}</div>`}
   </article>`;
 }
-function alertasDe(f) {
-  const lista = ITEMS.filter(i => i.fase === f).sort((a, b) => (!!estado.hechos[a.id]) - (!!estado.hechos[b.id]));
-  return lista.length ? `<div class="items">${lista.map(tarjeta).join('')}</div>` : '<div class="empty">Nada pendiente en esta fase.</div>';
+function alertasDe(f, soloPend) {
+  const lista = ITEMS.filter(i => i.fase === f && (!soloPend || !estado.hechos[i.id])).sort((a, b) => (!!estado.hechos[a.id]) - (!!estado.hechos[b.id]));
+  return lista.length ? `<div class="items">${lista.map(tarjeta).join('')}</div>` : '<div class="empty">✓ Nada pendiente en esta fase.</div>';
 }
 function bindItems(root) {
   root.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => {
     const it = ITEMS.find(x => x.id === b.dataset.id), a = it.acts[+b.dataset.n];
     if (a[1] === 'ver') {
       const card = document.getElementById('it-' + it.id);
-      if (!card.querySelector('.nota-ver')) card.insertAdjacentHTML('beforeend', '<div class="sub nota-ver" style="margin-top:8px">En DICE se abre aquí el detalle con todas las opciones que ha calculado el agente.</div>');
+      if (!card.querySelector('.nota-ver')) card.insertAdjacentHTML('beforeend', '<div class="sub nota-ver" style="margin-top:8px">En Celeste se abre aquí el detalle con todas las opciones que ha calculado el agente.</div>');
       return;
     }
     estado.hechos[it.id] = a[2];
@@ -692,7 +790,7 @@ const PANELES = {
       ['ABS en granza', 'Lun 14', '2 t', 'En plazo con el pedido actual', '—', ok('en plazo')],
     ])),
     panel('Referencias MTS en riesgo de rotura · 7 días', 'ACC-08', 'Cobertura por debajo de lo que se tarda en reponer (R17)', tabla(['Referencia', 'Seg.', ['Cubre', 1], 'Se rompe', 'Acción', ''], [
-      ['Cesta 500 g · 21455', 'A', '3 días', 'Lun 7', '18 t en Termo 4 el viernes', estado.stock ? ok('orden creada') : ojo('en tu bandeja')],
+      ['Cesta 500 g · 21455', 'A', '3 días', 'Lun 7', '18 t en Termo 4 el viernes', estado.stock ? ok('orden creada') : ojo('pendiente de aprobar')],
       ['Cesta 250 g · 21310', 'B', '5 días', 'Mié 9', 'Va en la propuesta de la S50', ok('cubierta')],
       ['Bandeja 2C · 30512', 'A', '6 días', 'Jue 10', 'OF-4444 ya planificada', ok('cubierta')],
     ]) + '<div class="sub" style="margin-top:6px">Además: 6 propuestas de fabricación de PT en GIO pendientes de convertir en órdenes.</div>'),
@@ -782,64 +880,125 @@ const PANELES = {
   },
 };
 
-// ================================================================ pestañas
-function pintarResumen() {
+// ================================================================ pregúntale a Celeste (modo de ejemplo)
+const PREGUNTAS = [
+  ['¿Por dónde empiezo hoy?', () => {
+    const p = pendientes().slice(0, 3);
+    return p.length ? `Por este orden:<ul>${p.map(i => `<li><b>${i.titulo}</b> · ${i.plazo} (${fase(i.fase).nom})</li>`).join('')}</ul>` : 'No tienes nada pendiente. Lo siguiente de la semana es la reunión de consenso del miércoles.';
+  }],
+  ['¿Qué tengo pendiente esta semana?', () => `<ul>${COMPROMISOS.filter(c => !compHecho(c)).map(c => `<li>${c[0].replace('<br>', ' ')} · ${c[1]} (${c[2]})</li>`).join('')}</ul>`],
+  ['¿Cuándo puedo servir 20.000 Cestas 500 g?', () => 'El <b>jueves 10</b>: cabe en Termo 4 detrás de la OF-4428 con bobina cristal en stock. Si lo metes en la semana 50, retrasa un día un pedido que sigue en fecha. (Lo calcula INT-03 con los temporales y la capacidad libre.)'],
+  ['Resúmeme cómo va la planta', () => `E1 está parada por una avería desde las 08:00 y vuelve hacia las 13:00; el resto de líneas, en marcha. ${estado.bobina ? 'Termo 2 ya está reprogramado.' : 'Termo 2 se queda sin bobina a las 14:30 si no decides antes de las 12:00.'} Este mes: 70,4 % de kg a tiempo (objetivo 79,2 %) y 4,60 min/t de paradas por falta de material (objetivo 3,23).`],
+];
+function responder(q) {
+  const r = PREGUNTAS.find(p => p[0] === q);
+  const el = document.getElementById('respuesta');
+  el.innerHTML = `<div class="sub" style="margin-bottom:4px">${q}</div>` + (r ? r[1]() : 'En este diseño solo contestan las preguntas sugeridas. En Celeste, la respuesta sale de los datos de tus procesos.');
+  el.classList.add('on');
+}
+
+// ================================================================ vistas
+function pintarCabecera() {
   const p = pendientes(), hoy = p.filter(i => i.nivel === 'hoy').length;
   const urg = p.filter(i => i.tipo === 'urgencia').length, bob = p.filter(i => i.tipo === 'bobina').length;
-  document.getElementById('resumen').innerHTML =
-    `Martes 1 de diciembre · semana 49 · Te toca: <b>${pl(p.length, 'decisión', 'decisiones')}</b> (${hoy} ${hoy === 1 ? 'vence' : 'vencen'} hoy) · ` +
-    `<b>${pl(urg, 'urgencia', 'urgencias')}</b> · <b>${pl(bob, 'orden sin bobina', 'órdenes sin bobina')}</b>. ` + (p.length ? 'De lo tuyo, nada va tarde.' : 'Lo tienes todo al día.');
+  document.getElementById('resumen').innerHTML = p.length
+    ? `Te toca: <b>${pl(p.length, 'decisión', 'decisiones')}</b> (${hoy} ${hoy === 1 ? 'vence' : 'vencen'} hoy) · <b>${pl(urg, 'urgencia', 'urgencias')}</b> · <b>${pl(bob, 'orden sin bobina', 'órdenes sin bobina')}</b>. Nada vencido.`
+    : 'Todo al día: nada vencido ni nada pendiente de ti.';
+  const primero = p[0];
+  document.getElementById('nota').innerHTML = primero
+    ? `Lo primero: ${primero.titulo.charAt(0).toLowerCase() + primero.titulo.slice(1)} · ${primero.plazo.toLowerCase()}. <button class="lnk" id="empezar">Empezar por aquí ›</button>` : '';
+  const e = document.getElementById('empezar'); if (e) e.onclick = empezar;
+  const f = estado.tab === 'hoy' ? null : fase(estado.tab);
+  document.getElementById('crumb').innerHTML = f
+    ? `Celeste › <button data-ir="hoy">Inicio</button> › <b>${f.nom}</b>` : 'Celeste › <b>Inicio</b>';
+  document.querySelectorAll('#crumb [data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
 }
-function pintarTabs() {
-  const n = f => pendientes().filter(i => !f || i.fase === f).length;
-  const tabs = [['hoy', 'Mi día', n()]].concat(FASES.map(f => [f.id, f.nom, n(f.id)]));
-  document.getElementById('tabs').innerHTML = tabs.map(([id, t, c]) =>
-    `<button class="tab" role="tab" aria-selected="${estado.tab === id}" data-tab="${id}">${t}<span class="count ${c ? '' : 'zero'}">${c}</span></button>`).join('');
-  document.querySelectorAll('.tab').forEach(b => b.onclick = () => irA(b.dataset.tab));
+function resumenes() {
+  const comp = COMPROMISOS.filter(c => !compHecho(c)), hechos = COMPROMISOS.length - comp.length;
+  const venceHoy = comp.filter(c => c[0] === 'Hoy').length, p = pendientes(), hoyP = p.filter(i => i.nivel === 'hoy').length;
+  const sum = (id, ico, cls, titulo, num, sub, cuerpo, pie) => `<button class="card sum" data-go="${id}">
+    <div class="hd"><span class="ico ${cls}">${ico}</span>${titulo}<span class="chev">›</span></div>
+    <div class="num mono">${num}<small>${sub}</small></div>${cuerpo}<div class="foot2">${pie}</div></button>`;
+  const barra = (pct, color) => `<div class="bar" style="height:4px;margin-top:2px"><i style="width:${pct}%;background:${color}"></i></div>`;
+  return `<div class="sums">
+    ${sum('compromisos', ICO.lista, 'azul', 'Por hacer', comp.length, `compromisos · en ${RESP.filter(r => r[3] === YO).length} responsabilidades`,
+      barra(hechos / COMPROMISOS.length * 100, 'var(--blue)'), `${hechos} ${hechos === 1 ? 'hecho' : 'hechos'} esta semana · ${venceHoy} ${venceHoy === 1 ? 'vence' : 'vencen'} hoy`)}
+    ${sum('atencion', ICO.aviso, 'naranja', 'Vencidos', 0, 'casos tuyos',
+      `<div class="minibar"><span>hace 7 días</span><i></i><b>0</b></div><div class="minibar"><span>hoy</span><i></i><b>0</b></div>`, 'nada vencido')}
+    ${sum('atencion', ICO.firma, 'morado', 'Por aprobar', p.length, 'propuestas de agentes y del equipo',
+      barra((ITEMS.length - p.length) / ITEMS.length * 100, 'var(--purple)'), p.length ? `${hoyP} ${hoyP === 1 ? 'vence' : 'vencen'} hoy` : 'nada espera tu firma')}
+  </div>`;
+}
+function procesos() {
+  const pend = f => pendientes().filter(i => !f || i.fase === f).length;
+  const kpiTxt = f => {
+    const k = KPIS[f].find(x => !x.pendiente); const i0 = ultimo(k.serie), v = k.serie[i0], [txt, cls] = estadoKpi(k, v);
+    return `<div class="pk">${k.nom}</div><div class="row" style="gap:6px"><b class="mono">${fmt(v, k.d)} ${k.uni}</b><span class="sub">obj. ${fmt(k.obj, k.d)}</span>${pill(txt, cls)}</div>`;
+  };
+  const btn = (id, pf, nom, extra) => `<button class="proc" role="tab" aria-selected="${estado.tab === id}" data-ir="${id}">
+    <span class="pf">${pf}</span><span class="pn">${nom}<span class="count ${pend(id === 'hoy' ? null : id) ? '' : 'zero'}">${pend(id === 'hoy' ? null : id)}</span></span>${extra}</button>`;
+  return `<section class="card pad" id="procesos"><div class="ttl"><span class="ico azul">${ICO.mapa}</span><h2>Tus procesos</h2>
+      <span class="sub">P2R · Plan to Release · Ondupet</span><button class="lnk" style="margin-left:4px">ver el mapa ›</button></div>
+    <div class="procs" role="tablist">${btn('hoy', 'Inicio', 'Mi día', '<div class="pk">Todo lo tuyo de hoy, por fase</div>')}
+      ${FASES.map((f, n) => btn(f.id, `Fase ${n + 1}`, f.nom, kpiTxt(f.id))).join('')}</div></section>`;
 }
 function vistaHoy() {
-  const comp = COMPROMISOS.map(([w, q, r, f, [s, c]]) => `<div class="li"><div class="when">${w}</div>
-    <div><div class="what">${q}</div><div class="note">${r} · <button class="lnk" data-ir="${f}">${fase(f).nom} →</button></div></div>${pill(s, c)}</div>`).join('');
+  const comp = COMPROMISOS.map(c => { const [w, q, r, f, [s, cl]] = c, h = compHecho(c);
+    return `<div class="li"><div class="when">${w}</div><div><div class="what">${q}</div><div class="note">${r} · <button class="lnk" data-ir="${f}">${fase(f).nom} ›</button></div></div>${h ? ok('Hecho') : pill(s, cl)}</div>`; }).join('');
   const conv = CONV.map(([ini, who, msg, f, link, bot]) => `<div class="conv"><div class="avatar ${bot ? 'bot' : ''}">${ini}</div>
     <div><div class="who">${who}</div><div class="msg">${msg}</div><div class="link">${link} · ${fase(f).nom}</div></div></div>`).join('');
-  const fases = FASES.map(f => {
+  const soloPend = estado.atencion === 'pend', nP = pendientes().length;
+  const grupos = FASES.map(f => {
     const c = pendientes().filter(i => i.fase === f.id).length;
-    return `<section class="card pad" id="f-${f.id}"><div class="between"><div class="row"><h2>${f.nom}</h2><span class="count ${c ? '' : 'zero'}">${c}</span>
-      <span class="sub">${f.largo}</span></div><button class="btn small" data-ir="${f.id}">Abrir ${f.nom} →</button></div>
-      <div class="fase-blk">${alertasDe(f.id)}${kpisDe(f.id)}</div></section>`;
+    return `<div class="grp"><div class="between"><div class="row"><h3 class="ptitle">${f.nom}</h3><span class="count ${c ? '' : 'zero'}">${c}</span><span class="sub">${f.largo}</span></div>
+      <button class="lnk" data-ir="${f.id}">Abrir ${f.nom} ›</button></div><div class="fase-blk">${alertasDe(f.id, soloPend)}${kpisDe(f.id)}</div></div>`;
   }).join('');
-  return `<div class="grid-2"><section class="card pad"><div class="between"><h2>Mis compromisos</h2><span class="sub">15 responsabilidades · 0 vencidas</span></div><div class="list">${comp}</div></section>
-    <section class="card pad" id="conversaciones"><div class="between"><h2>Conversaciones</h2><span class="sub">equipo y agentes</span></div><div class="list">${conv}</div></section></div>${fases}`;
+  return `${resumenes()}${procesos()}
+    <div class="main-row">
+      <section class="card pad" id="atencion"><div class="between"><div class="ttl"><span class="ico naranja">${ICO.aviso}</span><h2>Lo que necesita tu atención</h2></div>
+        <div class="seg" role="group" aria-label="Filtro"><button data-at="pend" aria-pressed="${soloPend}">Por atender · ${nP}</button><button data-at="todas" aria-pressed="${!soloPend}">Todas · ${ITEMS.length}</button></div></div>
+        ${grupos}</section>
+      <div class="side">
+        <section class="card pad" id="compromisos"><div class="between"><div class="ttl"><span class="ico azul">${ICO.cal}</span><h2>Mis compromisos</h2></div><span class="sub">esta semana</span></div><div class="list">${comp}</div></section>
+        <section class="card pad" id="conversaciones"><div class="between"><div class="ttl"><span class="ico morado">${ICO.chat}</span><h2>Conversaciones</h2></div><button class="lnk">Ir al buzón</button></div><div class="list">${conv}</div></section>
+      </div>
+    </div>`;
 }
 function vistaFase(f) {
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
-  return `<section class="card pad"><div class="between"><div><h2>${f.largo}</h2><div class="sub">${f.que}</div></div></div>
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
       ${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana'], resp)}
-      <div class="fase-blk">${alertasDe(f.id)}${kpisDe(f.id)}</div></section>
+      <div class="fase-blk">${alertasDe(f.id, false)}${kpisDe(f.id)}</div></section>
     <div class="panels">${PANELES[f.id]().join('')}</div>`;
 }
 function pintar() {
   kpiSeq = 0;
-  pintarResumen(); pintarTabs();
+  pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
   bindItems(c); bindTiles(c); bindGantt(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
+  c.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { estado.atencion = b.dataset.at; pintar(); });
+  c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
   c.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { estado.liberadas[b.dataset.lib] = true; pintar(); });
-  const pub = document.getElementById('pubS50'); if (pub) pub.onclick = () => { estado.s50 = true; COMPROMISOS[4][4] = ['Hecho', 't-green']; pintar(); };
+  const pub = document.getElementById('pubS50'); if (pub) pub.onclick = () => { estado.s50 = true; pintar(); };
 }
 function irA(tab) {
   estado.tab = tab; history.replaceState(null, '', '#' + tab); pintar();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('procesos').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-document.getElementById('empezar').onclick = () => {
+function empezar() {
   const primero = pendientes()[0]; if (!primero) return;
-  estado.tab = 'hoy'; history.replaceState(null, '', '#hoy'); pintar();
+  estado.tab = 'hoy'; estado.atencion = 'pend'; history.replaceState(null, '', '#hoy'); pintar();
   const el = document.getElementById('it-' + primero.id);
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
-};
-document.getElementById('btnConv').onclick = () => { irA('hoy'); setTimeout(() => document.getElementById('conversaciones').scrollIntoView({ behavior: 'smooth' }), 50); };
+}
+document.getElementById('chips2').innerHTML = PREGUNTAS.map(([q]) => `<button class="chip2" type="button">${q}</button>`).join('');
+document.querySelectorAll('.chip2').forEach(b => b.onclick = () => responder(b.textContent));
+document.getElementById('askForm').onsubmit = e => { e.preventDefault(); const q = document.getElementById('askIn').value.trim(); if (q) responder(q); };
+document.getElementById('btnPreguntar').onclick = () => document.getElementById('askIn').focus();
 const inicial = location.hash.slice(1);
 if (inicial === 'hoy' || FASES.some(f => f.id === inicial)) estado.tab = inicial;
 pintar();

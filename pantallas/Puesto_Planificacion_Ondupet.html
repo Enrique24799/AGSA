@@ -168,6 +168,29 @@ td .pill, .pill.wrap { white-space: normal; }
 .grp:first-of-type { border-top: 0; margin-top: 10px; padding-top: 0; }
 .ttl { display: flex; align-items: center; gap: 10px; }
 
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 1080px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+/* previsión por responsabilidad */
+.rblk-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rcode { background: var(--blue-bg); color: var(--eyebrow); font-weight: 700; font-size: 12px; border-radius: 6px; padding: 3px 8px; }
+.fbars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.fb { display: grid; justify-items: center; gap: 3px; font-size: 11px; }
+.fb .col { height: 120px; width: 100%; max-width: 46px; display: flex; align-items: flex-end; border-bottom: 1px solid var(--line); }
+.fb i { display: block; width: 100%; border-radius: 4px 4px 0 0; }
+.fb i.cerrado { background: var(--muted); opacity: .45; }
+.fb i.congelado { background: var(--navy); }
+.fb i.abierto { background: var(--blue-bg); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.fb i.actual { outline: 2px solid var(--orange); outline-offset: 2px; }
+.fb .fv { font-weight: 700; color: var(--ink); }
+.fb .fm { color: var(--ink-2); }
+.fb .fs { color: var(--muted); font-size: 10.5px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.stat .sv { font-weight: 700; font-size: 14.5px; margin: 2px 0; }
+.aviso { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--blue-bg); font-size: 12.5px; color: var(--ink-2); }
+.aviso.cong { background: var(--amber-bg); color: var(--amber); }
+.pin { width: 110px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 12.5px; background: var(--card); color: var(--ink); text-align: right; }
+.dates input { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12.5px; background: var(--card); color: var(--ink); margin-left: 4px; }
+@media (max-width: 600px) { .fbars { gap: 4px; } .fb .fs { display: none; } .fb { font-size: 10px; } }
 /* mi día */
 .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
 @media (max-width: 700px) { .dos { grid-template-columns: minmax(0, 1fr); } }
@@ -359,7 +382,7 @@ const RESP = [
   ['prev', 'R03', 'Aprobar o rechazar cada cambio de previsión tras el cierre', YO, '1 pendiente'],
   ['prev', 'R04', 'Resolver las desviaciones que detecta el agente', YO, '3 por revisar'],
   ['prev', 'R05', 'Celebrar la reunión de consenso y cerrar su acta', YO, 'Miércoles 2, 10:00'],
-  ['prev', 'R06', 'Decidir la previsión cuando no hay acuerdo', 'Fernando Tolosa', 'Sin casos'],
+  ['prev', 'R06', 'Decidir la previsión cuando no hay acuerdo', 'Manuel Castro', 'Sin casos'],
   ['prev', 'R07', 'Registrar cada agotado y pedido rechazado con su motivo', 'Mónica Gordillo', '5 registrados'],
   ['plan', 'R08', 'Publicar los temporales de cada familia con la previsión cerrada', YO, 'Jueves 3 (ACC-05)'],
   ['plan', 'R09', 'Presentar la carga frente a la capacidad con una propuesta de turnos', YO, 'Lunes 7'],
@@ -510,7 +533,7 @@ const REUNIONES = [
 ];
 const AGENDA_RESP = [
   [0, 'R18', 'Resolver la bobina de la OF-4418', 'nec', ['Vence hoy', 't-red'], 'b1'],
-  [2, 'R02', 'Cerrar la previsión de enero', 'prev', ['6 materiales sin cargar', 't-amber']],
+  [2, 'R02', 'Cerrar la previsión de enero', 'prev', ['6 materiales sin cargar', 't-amber'], 'cierre'],
   [2, 'R08', 'Publicar los temporales de enero', 'prev', ['Automático', 't-teal']],
   ...[3, 10, 17, 24].map((d, n) => [d, 'R21', `Publicar el programa de la semana ${50 + n}`, 'prog', n === 0 ? ['Propuesta lista', 't-green'] : ['En plazo', 't-grey'], n === 0 ? 's50' : null]),
   [9, 'R30', 'Entregar el análisis de atrasos de noviembre', 'seg', ['En curso', 't-amber']],
@@ -575,7 +598,8 @@ const LINEAS = [
 ];
 
 // ================================================================ estado y utilidades
-const estado = { tab: 'hoy', atencion: 'pend', hechos: {}, liberadas: {}, horizonte: 7, respuestas: {}, respondiendo: null };
+const estado = { tab: 'hoy', atencion: 'pend', hechos: {}, liberadas: {}, horizonte: 7, respuestas: {}, respondiendo: null,
+  prevMes: '2026_12', dec: {}, agDesde: '2026-11-01', agHasta: '2026-12-01' };
 const pendientes = () => ITEMS.filter(i => !estado.hechos[i.id]);
 const fmt = (n, d) => {
   const [e, dec] = Math.abs(n).toFixed(d).split('.');
@@ -585,7 +609,7 @@ const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const fase = id => FASES.find(f => f.id === id);
 const pill = (t, c) => `<span class="pill ${c}">${t}</span>`;
 const ok = t => pill('✓ ' + t, 't-green'), mal = t => pill('✕ ' + t, 't-red'), ojo = t => pill('! ' + t, 't-amber');
-const compHecho = c => (c[5] && (c[5] === 's50' ? estado.s50 : estado.hechos[c[5]]));
+const compHecho = c => (c[5] && (estado.hechos[c[5]] || estado[c[5]]));
 const ICO = {
   lista: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   aviso: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
@@ -635,7 +659,7 @@ function bindItems(root) {
       if (!card.querySelector('.nota-ver')) card.insertAdjacentHTML('beforeend', '<div class="sub nota-ver" style="margin-top:8px">En Celeste se abre aquí el detalle con todas las opciones que ha calculado el agente.</div>');
       return;
     }
-    estado.hechos[it.id] = a[2];
+    estado.hechos[it.id] = a[2]; sincronizarPrev(it.id, a[1]);
     if (a[1] === 'ok' && it.efecto) estado[it.efecto] = true;
     pintar();
   });
@@ -1031,7 +1055,7 @@ function vistaHoy() {
     <div><div class="what">${q}</div><div class="note">${nota} · <button class="lnk" data-ir="${f}">${fase(f).nom} ›</button></div></div>${hecho ? ok('Hecho') : pill(st[0], st[1])}</div>`;
   const reus = REUNIONES.filter(r => r[0] <= N).sort((a, b) => a[0] - b[0]).map(([d, h, q, con, f, st]) => fila(d, h, q, con, f, st)).join('');
   const resps = AGENDA_RESP.filter(r => r[0] <= N).sort((a, b) => a[0] - b[0])
-    .map(([d, c, q, f, st, link]) => fila(d, '', q, c, f, st, link && (link === 's50' ? estado.s50 : estado.hechos[link]))).join('');
+    .map(([d, c, q, f, st, link]) => fila(d, '', q, c, f, st, link && (estado.hechos[link] || estado[link]))).join('');
   const conv = CONV.filter(c => !c[5]).map(([ini, who, msg, f, link], n) => `<div class="conv"><div class="avatar">${ini}</div>
     <div><div class="who">${who}</div><div class="msg">${msg}</div><div class="link">${link} · ${fase(f).nom} · <button class="lnk" data-resp="${n}">Responder</button></div>
     ${(estado.respuestas[n] || []).map(r => `<div class="msg mia"><b>Tú:</b> ${r}</div>`).join('')}
@@ -1052,7 +1076,170 @@ function vistaHoy() {
       <div class="side"><section class="card pad" id="conversaciones"><div class="between"><div class="ttl"><span class="ico morado">${ICO.chat}</span><h2>Conversaciones</h2></div><button class="lnk">Ir al buzón</button></div><div class="list">${conv}</div></section></div>
     </div>`;
 }
+// ================================================================ pestaña Previsión, por responsabilidad
+const MATS = { '21455': ['Cesta 500 g · 4 alvéolos', 'Cestas 500 g'], '21460': ['Cesta 500 g · kiwi', 'Cestas 500 g'],
+  '30512': ['Bandeja 2C · 180', 'Bandeja 2C'], '30518': ['Bandeja 2C · 220', 'Bandeja 2C'], '21310': ['Cesta 250 g · fresa', 'Cestas 250 g'],
+  '40110': ['Tarrina 1 kg', 'Tarrina 1 kg'], '40105': ['Tarrina 500 g · 40105', 'Tarrina 500 g'], '40106': ['Tarrina 500 g · 40106', 'Tarrina 500 g'] };
+// previsión total por Año_Mes (millones de unidades) y su estado
+const PREV_BASE = [['2026_09', 44.8, 'cerrado'], ['2026_10', 46.2, 'cerrado'], ['2026_11', 47.5, 'cerrado'], ['2026_12', 41.3, 'congelado'],
+  ['2027_01', 43.9, 'abierto'], ['2027_02', 45.1, 'abierto'], ['2027_03', 48.6, 'abierto']];
+const MES_TXT = { '2026_12': 'Diciembre', '2027_01': 'Enero', '2027_02': 'Febrero', '2027_03': 'Marzo' };
+// materiales con propuesta, por mes: material, vigente (miles de uds), Comercial pide (Δ), motivo, el agente propone (Δ), causa, alerta
+const PROP = {
+  '2026_12': [['21455', 1850, 1300, 'Campaña de un cliente nuevo', 800, 'Con el ritmo de pedidos de la campaña llega a +800; el resto quedaría en stock', 'p1'],
+              ['21460', 1200, 900, 'Campaña de un cliente nuevo', 900, 'Coincide con Comercial: ya hay pedido abierto', 'p1']],
+  ...Object.fromEntries([['2027_01', [2300, 1600, 2900, 650], 200], ['2027_02', [2350, 1650, 3100, 700], 150], ['2027_03', [2400, 1700, 3300, 720], null]].map(([m, [a, b, c, d], com]) => [m, [
+    ['30512', a, null, '', -Math.round(a * .15), 'Pedido puntual de octubre que no se repite (−15 %)', 'p2'],
+    ['30518', b, null, '', -Math.round(b * .15), 'Mismo motivo que la 30512 (−15 %)', 'p2'],
+    ['21310', c, com, com ? 'Campaña de fresa adelantada' : '', Math.round(c * .10), 'Campaña adelantada: +10 % sobre la previsión', 'p2'],
+    ['40110', d, null, '', -Math.round(d * .25), 'Cliente nuevo que aún no pide (−25 %)', 'p2']]])),
+};
+const AGOT = [
+  ['2026-09-04', '21455', 'Sin stock (MTS)', 3.1, 'Rotura de stock'], ['2026-09-11', '40110', 'Plazo largo (MTO)', 1.2, 'Falta de capacidad'],
+  ['2026-09-18', '30512', 'Fecha de entrega ofrecida (MTS)', 2.0, 'Rotura de stock'], ['2026-09-25', '40105', 'Falta de ABS', 0.8, 'Materia prima'],
+  ['2026-10-02', '21310', 'Fecha de entrega ofrecida (MTO)', 2.6, 'Falta de capacidad'], ['2026-10-09', '21455', 'Sin stock (MTS)', 4.4, 'Rotura de stock'],
+  ['2026-10-16', '30518', 'Sin stock (MTS)', 1.7, 'Rotura de stock'], ['2026-10-23', '40110', 'Plazo largo (MTO)', 1.5, 'Falta de capacidad'],
+  ['2026-10-30', '21460', 'Sin stock (MTS)', 2.2, 'Rotura de stock'], ['2026-11-06', '21310', 'Fecha de entrega ofrecida (MTO)', 1.9, 'Falta de capacidad'],
+  ['2026-11-13', '21455', 'Sin stock (MTS)', 3.6, 'Rotura de stock'], ['2026-11-27', '40106', 'Falta de ABS', 0.9, 'Materia prima'],
+  ['2026-11-28', '21310', 'Fecha de entrega ofrecida (MTO)', 3.0, 'Falta de capacidad'], ['2026-11-30', '30512', 'Fecha de entrega ofrecida (MTS)', 2.5, 'Rotura de stock'],
+  ['2026-12-01', '21455', 'Sin stock (MTS)', 4.2, 'Rotura de stock'], ['2026-12-01', '40110', 'Plazo largo (MTO)', 1.8, 'Falta de capacidad'],
+];
+const signo = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n), 0);
+const deltaMes = m => (PROP[m] || []).reduce((t, r) => { const d = estado.dec[m + '|' + r[0]]; return t + (d ? d.valor - r[1] : 0); }, 0);
+const congelado = m => m === '2026_12' || (m === '2027_01' && estado.cierre);
+function decidir(m, mat, valor) {
+  const r = PROP[m].find(x => x[0] === mat), [, vig, c, , a] = r;
+  const origen = valor === vig ? 'sin cambio' : (a != null && valor === vig + a) ? 'agente' : (c != null && valor === vig + c) ? 'Comercial' : 'manual';
+  estado.dec[m + '|' + mat] = { valor, origen };
+  for (const id of ['p1', 'p2']) {
+    const filas = Object.entries(PROP).flatMap(([mm, rs]) => rs.filter(x => x[6] === id).map(x => mm + '|' + x[0]));
+    if (filas.every(k => estado.dec[k])) estado.hechos[id] = estado.hechos[id] || 'Resuelto en «Cambios de previsión por material».';
+  }
+  estado.cambio = !!estado.hechos.p1;
+}
+function sincronizarPrev(id, tipo) {   // si se aprueba desde «Mi día», la tabla queda igual
+  if (id !== 'p1') return;
+  PROP['2026_12'].forEach(([mat, vig, c]) => { if (!estado.dec['2026_12|' + mat]) estado.dec['2026_12|' + mat] = { valor: tipo === 'ok' ? vig + c : vig, origen: tipo === 'ok' ? 'Comercial' : 'sin cambio' }; });
+}
+const rhead = (codes, titulo, quien, estadoTxt) => `<div class="between"><div class="rblk-h"><span class="rcode">${codes}</span><h3 class="ptitle" style="font-size:15px">${titulo}</h3></div>${estadoTxt || ''}</div>
+  <div class="sub" style="margin-top:2px">${quien}</div>`;
+function blqCarga() {
+  const meses = PREV_BASE.map(([m, v, st]) => [m, v + deltaMes(m) / 1000, m === '2027_01' && estado.cierre ? 'congelado' : st]);
+  const max = Math.max(...meses.map(x => x[1]));
+  const barras = meses.map(([m, v, st]) => `<div class="fb" title="${m}: ${fmt(v, 1)} millones de uds · ${st}"><span class="fv mono">${fmt(v, 1)}</span>
+    <div class="col"><i class="${st}${m === '2026_12' ? ' actual' : ''}" style="height:${(v / max * 100).toFixed(1)}%"></i></div><span class="fm mono">${m}</span><span class="fs">${st === 'congelado' ? '🔒 ' : ''}${st}</span></div>`).join('');
+  const stat = (t, v, n) => `<div class="stat"><div class="sub">${t}</div><div class="sv">${v}</div><div class="sub">${n}</div></div>`;
+  return `<section class="card pad" id="blk-carga">${rhead('R01 · R02', 'Carga y cierre de la previsión', 'Carga: Manuel Jesús Trinidad (R01) · Cierre: tú (R02)',
+      estado.cierre ? ok('Enero cerrado') : ojo('Cierre de enero el jueves 3'))}
+    <div class="fase-blk"><div><h3 class="ptitle">Previsión por mes <span class="sub">· millones de unidades</span></h3><div class="fbars">${barras}</div>
+      <div class="sub" style="margin-top:6px">Cerrado = mes pasado · congelado = solo cambia con tu aprobación (R03) · abierto = Comercial puede cambiarlo hasta el cierre</div></div>
+      <div class="stack" style="gap:10px">
+        ${stat('Última actualización de Comercial', '30/11/2026 · 18:42', 'Manuel Jesús Trinidad · 142 de 148 materiales de enero')}
+        ${stat('Última aprobación de Planificación', estado.cierre ? 'Hoy · 08:12' : '26/11/2026 · 17:05', estado.cierre ? 'Previsión de enero cerrada por ti' : 'Previsión de diciembre cerrada por ti')}
+        <div class="stat"><div class="sub">Próximo cierre</div><div class="sv">Jueves 3 · enero</div>
+          <div class="sub">Faltan 6 materiales: 40105, 40106, 40107 y 40112 (Tarrina 500 g), 30520 y 30525 (Bandeja 2C). Si se cierra sin ellos, se quedan con la previsión anterior.</div>
+          <div class="row" style="margin-top:8px"><button class="btn small" data-recordar ${estado.recordatorio ? 'disabled' : ''}>${estado.recordatorio ? 'Recordatorio enviado ✓' : 'Recordar a Manuel Jesús'}</button>
+          <button class="btn small primary" data-cierre ${estado.cierre ? 'disabled' : ''}>${estado.cierre ? 'Enero cerrado ✓' : 'Cerrar la previsión de enero'}</button></div></div>
+      </div></div></section>`;
+}
+function blqCambios() {
+  const m = estado.prevMes, cong = congelado(m);
+  const seg = Object.keys(PROP).map(k => { const n = PROP[k].filter(r => !estado.dec[k + '|' + r[0]]).length;
+    return `<button data-pmes="${k}" aria-pressed="${k === m}">${MES_TXT[k]}${k === '2026_12' ? ' (en curso)' : ''} · ${n}</button>`; }).join('');
+  const filas = PROP[m].map(([mat, vig, c, cm, a, am]) => {
+    const d = estado.dec[m + '|' + mat], idIn = `in-${m}-${mat}`;
+    const celda = (dv, mot, quien) => dv == null ? '<span class="sub">—</span>' : `<b class="mono">${signo(dv)}</b> <span class="sub mono">→ ${fmt(vig + dv, 0)}</span><div class="sub">${mot}</div>`;
+    const accion = d ? `${ok(fmt(d.valor, 0) + ' · ' + d.origen)} <button class="lnk" data-deshacer="${m}|${mat}">Deshacer</button>`
+      : `<input type="number" class="pin mono" id="${idIn}" value="${vig + (a ?? c ?? 0)}" step="10" aria-label="Nueva previsión de ${mat}">
+         <div class="row" style="gap:4px;margin-top:4px">${c != null ? `<button class="btn small" data-set="${vig + c}" data-for="${idIn}">Comercial</button>` : ''}${a != null ? `<button class="btn small" data-set="${vig + a}" data-for="${idIn}">Agente</button>` : ''}
+         <button class="btn small" data-set="${vig}" data-for="${idIn}">Sin cambio</button><button class="btn small primary" data-apl="${m}|${mat}">Aplicar</button></div>`;
+    return [`<b>${MATS[mat][0]}</b><div class="sub">${mat} · ${MATS[mat][1]}</div>`, `<span class="mono">${fmt(vig, 0)}</span>`, celda(c, cm), celda(a, am), accion];
+  });
+  const pendAg = PROP[m].filter(r => r[4] != null && !estado.dec[m + '|' + r[0]]).length;
+  return `<section class="card pad" id="blk-cambios">${rhead('R03 · R04', 'Cambios de previsión por material', 'Tú: apruebas los cambios en meses congelados (R03) y resuelves lo que propone el agente de desviaciones, INT-01 (R04)')}
+    <div class="between" style="margin-top:12px"><div class="seg" role="group" aria-label="Mes">${seg}</div>
+      ${pendAg ? `<button class="btn small" data-bulk="${m}">Aceptar las ${pendAg} del agente en ${MES_TXT[m].toLowerCase()}</button>` : ''}</div>
+    <div class="aviso ${cong ? 'cong' : ''}">${cong ? `🔒 ${MES_TXT[m]} está congelado: cada cambio necesita tu aprobación y queda registrado con su origen.`
+      : `${MES_TXT[m]} está abierto hasta el cierre: Comercial aún puede cambiarlo. Aquí revisas lo que propone el agente antes de la reunión de consenso.`}</div>
+    ${tabla(['Material', ['Vigente (miles de uds)', 1], 'Comercial pide', 'El agente propone', 'Nueva previsión'], filas)}
+    <div class="sub" style="margin-top:6px">Solo salen los materiales con alguna propuesta en el mes. Puedes aceptar la de Comercial, la del agente, dejarla igual o escribir otro valor.</div></section>`;
+}
+function blqReunion() {
+  const pendAg = Object.entries(PROP).filter(([m]) => m !== '2026_12').flatMap(([m, rs]) => rs.filter(r => !estado.dec[m + '|' + r[0]])).length;
+  const dic = PROP['2026_12'].every(r => estado.dec['2026_12|' + r[0]]);
+  const orden = [
+    ['Correcciones del agente para enero a marzo', 'INT-01 · R04', pendAg ? ojo(`${pendAg} por resolver`) : ok('resueltas')],
+    ['Cambio de Comercial en diciembre (+2.200 miles de uds)', 'R03', dic ? ok('resuelto') : ojo('pendiente')],
+    ['Temporales de enero', 'ACC-05', pill('se calculan al cerrar', 't-teal')],
+    ['Stock sin rotación: 12 referencias', 'ACC-08 · R11', pill('decide Manuel Jesús', 't-grey')],
+    ['Acuerdos pendientes de la reunión anterior', 'Acta del 25/11', ojo('2 abiertos')],
+  ];
+  const acta = [
+    ['Previsión de diciembre aprobada con 3 cambios', 'Victoriano', ok('cerrada el 26/11')],
+    ['Tarrina 500 g: −15 t en diciembre. Sin acuerdo: decidió Manuel Castro (R06)', 'Manuel Castro', ok('aplicado')],
+    ['Registrar los agotados de septiembre que faltaban', 'Mónica', ok('hecho')],
+    ['Revisar con el cliente nuevo la previsión de Tarrina 1 kg', 'Manuel Jesús', ojo('vence el 02/12')],
+    ['Plan para bajar el stock sin rotación de Bandeja 2C', 'Manuel Jesús', ojo('en curso')],
+  ];
+  return `<section class="card pad" id="blk-reunion">${rhead('R05 · R06', 'Reunión de consenso', 'La convocas y cierras su acta tú (R05) · Si no hay acuerdo, decide Manuel Castro (R06)')}
+    <div class="grid-2" style="margin-top:12px">
+      <div class="stat"><div class="sub">Próxima reunión</div><div class="sv">Miércoles 2 de diciembre · 10:00</div>
+        <div class="sub">Manuel Jesús Trinidad, Mónica Gordillo y tú · 45 min · si no hay acuerdo, decide Manuel Castro</div>
+        <h3 class="ptitle" style="margin-top:10px">Orden del día</h3><div class="sub">Se prepara solo con lo pendiente de la fase</div>
+        ${tabla(['Tema', 'Viene de', ''], orden)}
+        <div class="row" style="margin-top:8px"><button class="btn small primary" data-reunion>Empezar la reunión</button>${estado.reunion ? '<span class="sub">En Celeste se abre el modo reunión: orden del día a pantalla completa y el acta se rellena con cada decisión.</span>' : ''}</div></div>
+      <div class="stat"><div class="sub">Acta de la última reunión</div><div class="sv">Miércoles 25 de noviembre · 10:00–10:50</div>
+        <div class="sub">Asistieron Manuel Jesús Trinidad, Mónica Gordillo y Victoriano Pérez · Precisión de octubre revisada: 76 %</div>
+        ${tabla(['Acuerdo', 'Quién', 'Estado'], acta)}</div>
+    </div></section>`;
+}
+function blqAgotados() {
+  const sel = AGOT.filter(([f]) => f >= estado.agDesde && f <= estado.agHasta);
+  const g = {};
+  sel.forEach(([f, mat, mot, t, dest]) => { const k = mat + '|' + mot; g[k] = g[k] || { mat, mot, dest, n: 0, t: 0, ult: f }; g[k].n++; g[k].t += t; if (f > g[k].ult) g[k].ult = f; });
+  const filas = Object.values(g).sort((a, b) => b.t - a.t).map(x => [`<b>${MATS[x.mat][0]}</b><div class="sub">${x.mat}</div>`, x.mot, x.dest, String(x.n), fmt(x.t, 1), x.ult.split('-').reverse().slice(0, 2).join('/')]);
+  const porDest = {}; sel.forEach(r => porDest[r[4]] = (porDest[r[4]] || 0) + r[3]);
+  const tot = sel.reduce((t, r) => t + r[3], 0);
+  return `<section class="card pad" id="blk-agotados">${rhead('R07', 'Agotados por material y motivo', 'Los registra Mónica Gordillo cada día (R07) · aquí revisas que estén y a qué se deben')}
+    <div class="row dates" style="margin-top:12px"><label class="sub">Desde <input type="date" id="agDesde" value="${estado.agDesde}"></label><label class="sub">Hasta <input type="date" id="agHasta" value="${estado.agHasta}"></label>
+      <button class="btn small" data-rango="mes">Este mes</button><button class="btn small" data-rango="nov">Noviembre</button><button class="btn small" data-rango="3m">Últimos 3 meses</button></div>
+    <div class="row" style="margin-top:10px"><span class="pill t-grey">${pl(sel.length, 'registro', 'registros')} · ${fmt(tot, 1)} t</span>${Object.entries(porDest).sort((a, b) => b[1] - a[1]).map(([d, t]) => pill(`${d}: ${fmt(t, 1)} t`, d.startsWith('Rotura') ? 't-red' : d.startsWith('Falta') ? 't-amber' : 't-purple')).join('')}</div>
+    ${filas.length ? tabla(['Material', 'Motivo', 'Se valora en', ['Registros', 1], ['t', 1], ['Último', 1]], filas) : '<div class="empty" style="margin-top:10px">Ningún agotado registrado en esas fechas.</div>'}</section>`;
+}
+function vistaPrevision(f) {
+  const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
+  const pendDic = PROP['2026_12'].filter(r => !estado.dec['2026_12|' + r[0]]).length;
+  const pendAg = Object.entries(PROP).flatMap(([m, rs]) => rs.filter(r => r[4] != null && !estado.dec[m + '|' + r[0]])).length;
+  const sem = { R02: estado.cierre ? 'Enero cerrado hoy' : 'Jueves 3', R03: pendDic ? `${pendDic} materiales pendientes` : 'Al día', R04: pendAg ? `${pendAg} propuestas por resolver` : 'Al día' };
+  const indice = RESP.filter(r => r[0] === 'prev').map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '',
+    celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, sem[c] || s, `<button class="lnk" data-scroll="${bloque[c]}">Ver ›</button>`] }));
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
+      <div class="fase-blk"><div>${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana', ''], indice)}</div>${kpisDe('prev')}</div></section>
+    ${blqCarga()}${blqCambios()}${blqReunion()}${blqAgotados()}`;
+}
+function bindPrev(c) {
+  c.querySelectorAll('[data-scroll]').forEach(b => b.onclick = () => document.getElementById(b.dataset.scroll).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  c.querySelectorAll('[data-pmes]').forEach(b => b.onclick = () => { estado.prevMes = b.dataset.pmes; pintar(); document.getElementById('blk-cambios').scrollIntoView({ block: 'start' }); });
+  c.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { document.getElementById(b.dataset.for).value = b.dataset.set; });
+  const quieto = id => { const y = document.getElementById(id).getBoundingClientRect().top; pintar(); window.scrollBy(0, document.getElementById(id).getBoundingClientRect().top - y); };
+  c.querySelectorAll('[data-apl]').forEach(b => b.onclick = () => { const [m, mat] = b.dataset.apl.split('|');
+    const v = Math.round(+document.getElementById(`in-${m}-${mat}`).value); if (!(v >= 0)) return; decidir(m, mat, v); quieto('blk-cambios'); });
+  c.querySelectorAll('[data-deshacer]').forEach(b => b.onclick = () => { delete estado.dec[b.dataset.deshacer];
+    const it = PROP[b.dataset.deshacer.split('|')[0]].find(r => r[0] === b.dataset.deshacer.split('|')[1])[6]; delete estado.hechos[it]; estado.cambio = !!estado.hechos.p1; quieto('blk-cambios'); });
+  c.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { const m = b.dataset.bulk;
+    PROP[m].forEach(r => { if (r[4] != null && !estado.dec[m + '|' + r[0]]) decidir(m, r[0], r[1] + r[4]); }); quieto('blk-cambios'); });
+  const cb = c.querySelector('[data-cierre]'); if (cb) cb.onclick = () => { estado.cierre = true; quieto('blk-carga'); };
+  const rb = c.querySelector('[data-recordar]'); if (rb) rb.onclick = () => { estado.recordatorio = true; quieto('blk-carga'); };
+  const re = c.querySelector('[data-reunion]'); if (re) re.onclick = () => { estado.reunion = true; quieto('blk-reunion'); };
+  const fd = c.querySelector('#agDesde'), fh = c.querySelector('#agHasta');
+  if (fd) { fd.onchange = () => { estado.agDesde = fd.value; quieto('blk-agotados'); }; fh.onchange = () => { estado.agHasta = fh.value; quieto('blk-agotados'); }; }
+  c.querySelectorAll('[data-rango]').forEach(b => b.onclick = () => {
+    [estado.agDesde, estado.agHasta] = { mes: ['2026-12-01', '2026-12-01'], nov: ['2026-11-01', '2026-11-30'], '3m': ['2026-09-01', '2026-12-01'] }[b.dataset.rango]; quieto('blk-agotados'); });
+}
+
 function vistaFase(f) {
+  if (f.id === 'prev') return vistaPrevision(f);
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
   return `${procesos()}
     <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
@@ -1065,7 +1252,7 @@ function pintar() {
   pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
-  bindItems(c); bindTiles(c); bindGantt(c);
+  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
   c.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { estado.horizonte = +b.dataset.hz; pintar(); });
   c.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { estado.respondiendo = +b.dataset.resp; pintar(); const i = c.querySelector('form.resp input'); if (i) i.focus(); });

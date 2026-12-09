@@ -39,8 +39,7 @@ RESP = [
      'acta con la previsión acordada, las desviaciones y las decisiones', 'Antes del día de cierre', 'ACC-01', VP,
      'Comprobación de Accuracy Mes en Curso'),
     (DEM, 'Decidir la previsión cuando no hay acuerdo en la reunión de consenso',
-     'previsión decidida y comunicada a Comercial y Planificación', 'Antes del día de cierre',
-     'Confirmar que en Ondupet lo decide Fernando Tolosa y no Manuel Castro.', FT, NUEVA),
+     'previsión decidida y comunicada a Comercial y Planificación', 'Antes del día de cierre', '', MC, NUEVA),
     (DEM, 'Registrar cada agotado y cada pedido rechazado con su motivo',
      'agotado registrado con material, cantidad y motivo', 'El mismo día de la consulta', 'ACC-02', MG, NUEVA),
 

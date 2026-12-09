@@ -35,9 +35,9 @@ CENTER = Alignment(horizontal='center', vertical='center', wrap_text=True)
 # (clave, nombre, puesto, roles hoy y dedicación a planificación, papel en el to-be, grupo)
 PERSONAS = [
     ('FT', 'Fernando Tolosa', 'Responsable de División', 'S&OP 100 %',
-     'S&OP: decide lo que no se acuerda en la reunión de consenso.', 'Ondupet'),
+     'Recibe los KPIs y las decisiones de capacidad y de stock.', 'Ondupet'),
     ('MC', 'Manuel Castro', 'Director de planta', 'Dirección de planta 100 %',
-     'Decide turnos y balanceo cada mes y arbitra las urgencias que escala el agente.', 'Ondupet'),
+     'Decide turnos y balanceo cada mes, la previsión cuando no hay acuerdo y las urgencias que escala el agente.', 'Ondupet'),
     ('VP', 'Victoriano Pérez', 'Responsable de planificación',
      'Resp. planificación 30 % · demanda y cartera 30 % · programación 30 % · compras 10 %',
      'Planificador de Ondupet: cierra la previsión, hace el plan y la secuencia y aprueba lo que proponen los agentes.',
@@ -102,7 +102,7 @@ FASES = [
          'Mensual, antes del cierre', 'Informes de INT-01 y ACC-08', 'ACC-01', 'HT-01 · HT-13',
          dict(VP='A/R', MJ='R', MG='C', MC='I', FT='I')),
         ('1.5', 'Decidir las discrepancias de previsión que no se acuerdan en la reunión de consenso', 'Bajo demanda',
-         '—', '—', 'HT-01 · HT-13', dict(FT='A/R', VP='C', MJ='C', MC='I')),
+         '—', '—', 'HT-01 · HT-13', dict(MC='A/R', VP='C', MJ='C', FT='I')),
         ('1.6', 'Registrar cada agotado y cada pedido rechazado con su motivo', 'Diaria', 'Registro en el sistema',
          'ACC-02', 'HT-01', dict(VP='A', MG='R', MJ='C')),
         ('1.7', 'Revisar los temporales (reserva de ciclo por familia) con la previsión cerrada', 'Mensual, al cierre',
@@ -171,8 +171,7 @@ FASES = [
 
 # ---------------------------------------------------------------- por persona: qué cambia y con qué trabaja
 CAMBIA = {
-    'FT': 'Nuevo: decide las discrepancias de previsión que no se acuerdan en la reunión de consenso. Recibe cada mes '
-          'los KPIs, la decisión de turnos y la del stock sin rotación.',
+    'FT': 'Recibe cada mes los KPIs, la decisión de turnos y la del stock sin rotación.',
     'MC': 'Hoy decide por teléfono las prioridades cuando Comercial y Planificación no se ponen de acuerdo. En el to-be '
           'decide turnos y balanceo una vez al mes, con la carga frente a la capacidad, y solo arbitra las urgencias que '
           'escala el agente, con el impacto calculado y las reglas de prioridad.',
@@ -286,9 +285,6 @@ PENDIENTES = [
     ('Dato de capacidad y de cambios',
      'ACC-03 y ACC-12 necesitan el calendario y los tiempos de ciclo y de cambio por línea (G.7), y ninguna intervención '
      'los levanta. Propuesta: una intervención de negocio en P2R-02 con Juan Manuel Barroso como responsable.'),
-    ('Papel de Fernando Tolosa',
-     'En la herramienta del modelo figura como S&OP. Aquí decide las discrepancias de previsión (1.5). Confirmar que es '
-     'él y no Manuel Castro.'),
     ('Calidad',
      'Fija las características técnicas en el alta de material (G.5), pero no hay una persona de Calidad en el censo. '
      'Añadirla si debe figurar.'),

@@ -184,6 +184,13 @@ td .pill, .pill.wrap { white-space: normal; }
 .fb .fv { font-weight: 700; color: var(--ink); }
 .fb .fm { color: var(--ink-2); }
 .fb .fs { color: var(--muted); font-size: 10.5px; }
+.fb .col { position: relative; }
+.fb .real { position: absolute; left: -4px; right: -4px; height: 3px; background: var(--ink); border-radius: 2px; transform: translateY(50%); }
+.fb .fr { font-size: 10.5px; color: var(--ink-2); white-space: nowrap; }
+.regs { display: grid; gap: 6px; padding: 4px 0 4px 12px; border-left: 3px solid var(--line); }
+.reg { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+.reg select { border: 1px solid var(--line); border-radius: 6px; padding: 3px 4px; font: inherit; font-size: 12px; background: var(--card); color: var(--ink); margin-left: 4px; }
+tr.sub-reg td { background: var(--line-2); }
 .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 .stat .sv { font-weight: 700; font-size: 14.5px; margin: 2px 0; }
 .aviso { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--blue-bg); font-size: 12.5px; color: var(--ink-2); }
@@ -599,7 +606,7 @@ const LINEAS = [
 
 // ================================================================ estado y utilidades
 const estado = { tab: 'hoy', atencion: 'pend', hechos: {}, liberadas: {}, horizonte: 7, respuestas: {}, respondiendo: null,
-  prevMes: '2026_12', dec: {}, agDesde: '2026-11-01', agHasta: '2026-12-01' };
+  prevMes: '2026_12', dec: {}, agDesde: '2026-11-01', agHasta: '2026-12-01', agCorr: {}, agAbierto: {}, confCierre: false };
 const pendientes = () => ITEMS.filter(i => !estado.hechos[i.id]);
 const fmt = (n, d) => {
   const [e, dec] = Math.abs(n).toFixed(d).split('.');
@@ -1083,6 +1090,10 @@ const MATS = { '21455': ['Cesta 500 g · 4 alvéolos', 'Cestas 500 g'], '21460':
 // previsión total por Año_Mes (millones de unidades) y su estado
 const PREV_BASE = [['2026_09', 44.8, 'cerrado'], ['2026_10', 46.2, 'cerrado'], ['2026_11', 47.5, 'cerrado'], ['2026_12', 41.3, 'congelado'],
   ['2027_01', 43.9, 'abierto'], ['2027_02', 45.1, 'abierto'], ['2027_03', 48.6, 'abierto']];
+// venta real de los meses cerrados (millones de unidades)
+const REAL = { '2026_09': 42.1, '2026_10': 47.0, '2026_11': 44.6 };
+const MOTIVOS = { 'Sin stock (MTS)': 'Rotura de stock', 'Fecha de entrega ofrecida (MTS)': 'Rotura de stock', 'Fecha de entrega ofrecida (MTO)': 'Falta de capacidad',
+  'Plazo largo (MTO)': 'Falta de capacidad', 'Falta de ABS': 'Materia prima', 'No es de planificación': 'Excluido' };
 const MES_TXT = { '2026_12': 'Diciembre', '2027_01': 'Enero', '2027_02': 'Febrero', '2027_03': 'Marzo' };
 // materiales con propuesta, por mes: material, vigente (miles de uds), Comercial pide (Δ), motivo, el agente propone (Δ), causa, alerta
 const PROP = {
@@ -1123,23 +1134,39 @@ function sincronizarPrev(id, tipo) {   // si se aprueba desde «Mi día», la ta
 }
 const rhead = (codes, titulo, quien, estadoTxt) => `<div class="between"><div class="rblk-h"><span class="rcode">${codes}</span><h3 class="ptitle" style="font-size:15px">${titulo}</h3></div>${estadoTxt || ''}</div>
   <div class="sub" style="margin-top:2px">${quien}</div>`;
+function pendientesCierre() {
+  const ag = PROP['2027_01'].filter(r => r[4] != null && !estado.dec['2027_01|' + r[0]]).length;
+  return { ag, falta: estado.cierre ? 0 : 6 };
+}
 function blqCarga() {
   const meses = PREV_BASE.map(([m, v, st]) => [m, v + deltaMes(m) / 1000, m === '2027_01' && estado.cierre ? 'congelado' : st]);
-  const max = Math.max(...meses.map(x => x[1]));
-  const barras = meses.map(([m, v, st]) => `<div class="fb" title="${m}: ${fmt(v, 1)} millones de uds · ${st}"><span class="fv mono">${fmt(v, 1)}</span>
-    <div class="col"><i class="${st}${m === '2026_12' ? ' actual' : ''}" style="height:${(v / max * 100).toFixed(1)}%"></i></div><span class="fm mono">${m}</span><span class="fs">${st === 'congelado' ? '🔒 ' : ''}${st}</span></div>`).join('');
+  const max = Math.max(...meses.map(x => x[1]), ...Object.values(REAL));
+  const barras = meses.map(([m, v, st]) => {
+    const r = REAL[m], dif = r != null ? (r - v) / v * 100 : null;
+    return `<div class="fb" title="${m}: previsión ${fmt(v, 1)} M uds${r != null ? ` · venta real ${fmt(r, 1)} M uds` : ''} · ${st}"><span class="fv mono">${fmt(v, 1)}</span>
+    <div class="col"><i class="${st}${m === '2026_12' ? ' actual' : ''}" style="height:${(v / max * 100).toFixed(1)}%"></i>${r != null ? `<b class="real" style="bottom:${(r / max * 100).toFixed(1)}%"></b>` : ''}</div>
+    <span class="fm mono">${m}</span><span class="fs">${st === 'congelado' ? '🔒 ' : ''}${st}</span>
+    ${r != null ? `<span class="fr mono">real ${fmt(r, 1)} · <span class="${Math.abs(dif) > 5 ? 'd-mal' : 'd-igual'}">${dif > 0 ? '+' : '−'}${fmt(Math.abs(dif), 0)} %</span></span>` : '<span class="fr">&nbsp;</span>'}</div>`; }).join('');
   const stat = (t, v, n) => `<div class="stat"><div class="sub">${t}</div><div class="sv">${v}</div><div class="sub">${n}</div></div>`;
+  const pc = pendientesCierre();
+  const confirmar = estado.confCierre && !estado.cierre ? `<div class="aviso cong" style="margin-top:8px"><b>Antes de cerrar enero:</b>
+      ${pc.ag ? `quedan ${pl(pc.ag, 'propuesta', 'propuestas')} del agente sin resolver` : ''}${pc.ag && pc.falta ? ' y ' : ''}${pc.falta ? `${pc.falta} materiales sin cargar por Comercial` : ''}.
+      Si cierras ahora, se quedan como están y solo podrán cambiar con tu aprobación.
+      <div class="row" style="margin-top:6px">${pc.ag ? '<button class="btn small" data-verprop>Ver las propuestas de enero</button>' : ''}
+      <button class="btn small primary" data-cierre-si>Cerrar igualmente</button><button class="btn small" data-cierre-no>Cancelar</button></div></div>` : '';
   return `<section class="card pad" id="blk-carga">${rhead('R01 · R02', 'Carga y cierre de la previsión', 'Carga: Manuel Jesús Trinidad (R01) · Cierre: tú (R02)',
       estado.cierre ? ok('Enero cerrado') : ojo('Cierre de enero el jueves 3'))}
     <div class="fase-blk"><div><h3 class="ptitle">Previsión por mes <span class="sub">· millones de unidades</span></h3><div class="fbars">${barras}</div>
-      <div class="sub" style="margin-top:6px">Cerrado = mes pasado · congelado = solo cambia con tu aprobación (R03) · abierto = Comercial puede cambiarlo hasta el cierre</div></div>
+      <div class="legend" style="margin-top:8px"><span><i class="sw" style="background:var(--muted);opacity:.45"></i>cerrado</span><span><i class="sw" style="background:var(--navy)"></i>congelado</span>
+        <span><i class="sw" style="background:var(--blue-bg);box-shadow:inset 0 0 0 1.5px var(--navy)"></i>abierto</span><span><i class="sw" style="background:var(--ink);height:3px;vertical-align:2px"></i>venta real</span></div>
+      <div class="sub" style="margin-top:4px">Congelado = solo cambia con tu aprobación (R03) · abierto = Comercial puede cambiarlo hasta el cierre · en rojo, desviación de más del 5 % entre previsión y venta</div></div>
       <div class="stack" style="gap:10px">
         ${stat('Última actualización de Comercial', '30/11/2026 · 18:42', 'Manuel Jesús Trinidad · 142 de 148 materiales de enero')}
         ${stat('Última aprobación de Planificación', estado.cierre ? 'Hoy · 08:12' : '26/11/2026 · 17:05', estado.cierre ? 'Previsión de enero cerrada por ti' : 'Previsión de diciembre cerrada por ti')}
         <div class="stat"><div class="sub">Próximo cierre</div><div class="sv">Jueves 3 · enero</div>
           <div class="sub">Faltan 6 materiales: 40105, 40106, 40107 y 40112 (Tarrina 500 g), 30520 y 30525 (Bandeja 2C). Si se cierra sin ellos, se quedan con la previsión anterior.</div>
           <div class="row" style="margin-top:8px"><button class="btn small" data-recordar ${estado.recordatorio ? 'disabled' : ''}>${estado.recordatorio ? 'Recordatorio enviado ✓' : 'Recordar a Manuel Jesús'}</button>
-          <button class="btn small primary" data-cierre ${estado.cierre ? 'disabled' : ''}>${estado.cierre ? 'Enero cerrado ✓' : 'Cerrar la previsión de enero'}</button></div></div>
+          <button class="btn small primary" data-cierre ${estado.cierre ? 'disabled' : ''}>${estado.cierre ? 'Enero cerrado ✓' : 'Cerrar la previsión de enero'}</button></div>${confirmar}</div>
       </div></div></section>`;
 }
 function blqCambios() {
@@ -1194,17 +1221,30 @@ function blqReunion() {
     </div></section>`;
 }
 function blqAgotados() {
-  const sel = AGOT.filter(([f]) => f >= estado.agDesde && f <= estado.agHasta);
+  const regs = AGOT.map(([f, mat, mot, t], i) => ({ i, f, mat, t, orig: mot, mot: estado.agCorr[i] || mot }))
+    .filter(r => r.f >= estado.agDesde && r.f <= estado.agHasta);
   const g = {};
-  sel.forEach(([f, mat, mot, t, dest]) => { const k = mat + '|' + mot; g[k] = g[k] || { mat, mot, dest, n: 0, t: 0, ult: f }; g[k].n++; g[k].t += t; if (f > g[k].ult) g[k].ult = f; });
-  const filas = Object.values(g).sort((a, b) => b.t - a.t).map(x => [`<b>${MATS[x.mat][0]}</b><div class="sub">${x.mat}</div>`, x.mot, x.dest, String(x.n), fmt(x.t, 1), x.ult.split('-').reverse().slice(0, 2).join('/')]);
-  const porDest = {}; sel.forEach(r => porDest[r[4]] = (porDest[r[4]] || 0) + r[3]);
-  const tot = sel.reduce((t, r) => t + r[3], 0);
-  return `<section class="card pad" id="blk-agotados">${rhead('R07', 'Agotados por material y motivo', 'Los registra Mónica Gordillo cada día (R07) · aquí revisas que estén y a qué se deben')}
+  regs.forEach(r => { const k = r.mat + '|' + r.mot; (g[k] = g[k] || { k, mat: r.mat, mot: r.mot, regs: [], t: 0 }).regs.push(r); g[k].t += r.t; });
+  const filas = Object.values(g).sort((a, b) => b.t - a.t).map(x => {
+    const ult = x.regs.map(r => r.f).sort().pop(), abierto = estado.agAbierto[x.k], corr = x.regs.filter(r => estado.agCorr[r.i]).length;
+    const det = abierto ? `<tr class="sub-reg"><td colspan="6"><div class="regs">${x.regs.map(r => `<div class="reg">
+        <span class="mono">${r.f.split('-').reverse().join('/')}</span><span class="mono">${fmt(r.t, 1)} t</span>
+        <label class="sub">Motivo <select data-corr="${r.i}" aria-label="Motivo del agotado del ${r.f}">${Object.keys(MOTIVOS).map(m => `<option ${m === r.mot ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+        ${estado.agCorr[r.i] ? `${pill('corregido · antes: ' + r.orig, 't-amber')}<button class="lnk" data-descorr="${r.i}">Deshacer</button>` : '<span class="sub">registrado por Mónica</span>'}</div>`).join('')}</div></td></tr>` : '';
+    return `<tr><td><b>${MATS[x.mat][0]}</b><div class="sub">${x.mat}</div></td><td>${x.mot}${corr ? ' ' + pill(corr + ' corregido' + (corr > 1 ? 's' : ''), 't-amber') : ''}</td><td>${MOTIVOS[x.mot]}</td>
+      <td class="num mono">${x.regs.length}</td><td class="num mono">${fmt(x.t, 1)}</td><td class="num"><span class="mono">${ult.split('-').reverse().slice(0, 2).join('/')}</span>
+      <div><button class="lnk" data-agopen="${x.k}">${abierto ? 'Ocultar' : 'Ver registros'}</button></div></td></tr>${det}`;
+  }).join('');
+  const porDest = {}; regs.forEach(r => { const d = MOTIVOS[r.mot]; porDest[d] = (porDest[d] || 0) + r.t; });
+  const tot = regs.reduce((t, r) => t + r.t, 0), nCorr = Object.keys(estado.agCorr).length;
+  return `<section class="card pad" id="blk-agotados">${rhead('R07', 'Agotados por material y motivo', 'Los registra Mónica Gordillo cada día (R07) · tú revisas que estén y que el motivo sea el correcto')}
     <div class="row dates" style="margin-top:12px"><label class="sub">Desde <input type="date" id="agDesde" value="${estado.agDesde}"></label><label class="sub">Hasta <input type="date" id="agHasta" value="${estado.agHasta}"></label>
       <button class="btn small" data-rango="mes">Este mes</button><button class="btn small" data-rango="nov">Noviembre</button><button class="btn small" data-rango="3m">Últimos 3 meses</button></div>
-    <div class="row" style="margin-top:10px"><span class="pill t-grey">${pl(sel.length, 'registro', 'registros')} · ${fmt(tot, 1)} t</span>${Object.entries(porDest).sort((a, b) => b[1] - a[1]).map(([d, t]) => pill(`${d}: ${fmt(t, 1)} t`, d.startsWith('Rotura') ? 't-red' : d.startsWith('Falta') ? 't-amber' : 't-purple')).join('')}</div>
-    ${filas.length ? tabla(['Material', 'Motivo', 'Se valora en', ['Registros', 1], ['t', 1], ['Último', 1]], filas) : '<div class="empty" style="margin-top:10px">Ningún agotado registrado en esas fechas.</div>'}</section>`;
+    <div class="row" style="margin-top:10px"><span class="pill t-grey">${pl(regs.length, 'registro', 'registros')} · ${fmt(tot, 1)} t</span>${Object.entries(porDest).sort((a, b) => b[1] - a[1]).map(([d, t]) => pill(`${d}: ${fmt(t, 1)} t`, d.startsWith('Rotura') ? 't-red' : d.startsWith('Falta') ? 't-amber' : d === 'Excluido' ? 't-grey' : 't-purple')).join('')}
+      ${nCorr ? pill(`${nCorr} ${nCorr === 1 ? 'motivo corregido' : 'motivos corregidos'} · Mónica recibe el aviso`, 't-blue') : ''}</div>
+    ${filas ? `<div class="tscroll"><table><tr><th>Material</th><th>Motivo</th><th>Se valora en</th><th class="num">Registros</th><th class="num">t</th><th class="num">Último</th></tr>${filas}</table></div>`
+      : '<div class="empty" style="margin-top:10px">Ningún agotado registrado en esas fechas.</div>'}
+    <div class="sub" style="margin-top:6px">Si un motivo está mal, ábrelo con «Ver registros» y cámbialo: el agotado pasa a valorarse donde toca (rotura, capacidad o materia prima) en el coste de los hallazgos.</div></section>`;
 }
 function vistaPrevision(f) {
   const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
@@ -1229,7 +1269,16 @@ function bindPrev(c) {
     const it = PROP[b.dataset.deshacer.split('|')[0]].find(r => r[0] === b.dataset.deshacer.split('|')[1])[6]; delete estado.hechos[it]; estado.cambio = !!estado.hechos.p1; quieto('blk-cambios'); });
   c.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => { const m = b.dataset.bulk;
     PROP[m].forEach(r => { if (r[4] != null && !estado.dec[m + '|' + r[0]]) decidir(m, r[0], r[1] + r[4]); }); quieto('blk-cambios'); });
-  const cb = c.querySelector('[data-cierre]'); if (cb) cb.onclick = () => { estado.cierre = true; quieto('blk-carga'); };
+  const cb = c.querySelector('[data-cierre]'); if (cb) cb.onclick = () => { const pc = pendientesCierre();
+    if (pc.ag || pc.falta) estado.confCierre = true; else estado.cierre = true; quieto('blk-carga'); };
+  const cs = c.querySelector('[data-cierre-si]'); if (cs) cs.onclick = () => { estado.cierre = true; estado.confCierre = false; quieto('blk-carga'); };
+  const cn = c.querySelector('[data-cierre-no]'); if (cn) cn.onclick = () => { estado.confCierre = false; quieto('blk-carga'); };
+  const vp = c.querySelector('[data-verprop]'); if (vp) vp.onclick = () => { estado.prevMes = '2027_01'; estado.confCierre = false; pintar(); document.getElementById('blk-cambios').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  c.querySelectorAll('[data-agopen]').forEach(b => b.onclick = () => { estado.agAbierto[b.dataset.agopen] = !estado.agAbierto[b.dataset.agopen]; quieto('blk-agotados'); });
+  c.querySelectorAll('[data-corr]').forEach(sel => sel.onchange = () => { const i = +sel.dataset.corr, orig = AGOT[i][2];
+    if (sel.value === orig) delete estado.agCorr[i]; else estado.agCorr[i] = sel.value;
+    const r = AGOT[i]; estado.agAbierto[r[1] + '|' + (estado.agCorr[i] || orig)] = true; quieto('blk-agotados'); });
+  c.querySelectorAll('[data-descorr]').forEach(b => b.onclick = () => { delete estado.agCorr[+b.dataset.descorr]; quieto('blk-agotados'); });
   const rb = c.querySelector('[data-recordar]'); if (rb) rb.onclick = () => { estado.recordatorio = true; quieto('blk-carga'); };
   const re = c.querySelector('[data-reunion]'); if (re) re.onclick = () => { estado.reunion = true; quieto('blk-reunion'); };
   const fd = c.querySelector('#agDesde'), fh = c.querySelector('#agHasta');

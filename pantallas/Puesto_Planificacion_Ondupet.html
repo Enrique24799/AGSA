@@ -214,6 +214,20 @@ td .lnk { white-space: nowrap; }
 .esc.on { border-color: var(--eyebrow); background: var(--blue-bg); }
 .esc > span:nth-child(2) { display: grid; }
 @media (max-width: 600px) { .esc { grid-template-columns: auto minmax(0, 1fr); } }
+/* necesidades */
+.nw { white-space: nowrap; }
+.mcell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.mbar { position: relative; height: 12px; width: 150px; flex: none; background: var(--line-2); border-radius: 3px; }
+.mbar .z, .mbar .mn { position: absolute; top: -3px; bottom: -3px; }
+.mbar .z { left: 33.33%; border-left: 1px solid var(--ink-2); }
+.mbar .mn { left: 55.56%; border-left: 1px dashed var(--ink-2); }
+.mbar .v { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; }
+.mbar .v.r { background: var(--red); } .mbar .v.a { background: var(--amber); } .mbar .v.g { background: var(--green); }
+.mbar .v.s { background: color-mix(in srgb, var(--green) 40%, var(--card)); }
+.dos.ancho { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .dos.ancho { grid-template-columns: minmax(0, 1fr); } }
+.cobb { width: 90px; height: 8px; flex: none; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+.cobb span { display: block; height: 100%; }
 /* mi día */
 .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
 @media (max-width: 700px) { .dos { grid-template-columns: minmax(0, 1fr); } }
@@ -419,7 +433,7 @@ const RESP = [
   ['nec', 'R17', 'Convertir la propuesta de fabricación de PT en órdenes planificadas', YO, '6 propuestas'],
   ['nec', 'R18', 'Planificar el semielaborado para que esté antes del arranque', YO, '1 orden sin bobina'],
   ['nec', 'R19', 'Resolver las faltas de materia prima y auxiliares que escala el agente', 'Bárbara Ayuste', '1 abierta'],
-  ['nec', 'R20', 'Acordar con el proveedor las faltas que no se cubren en plazo', 'Antonio Nogales', 'Sin casos'],
+  ['nec', 'R20', 'Acordar con el proveedor las faltas que no se cubren en plazo', 'Antonio Nogales', '1 caso'],
   ['prog', 'R21', 'Publicar el programa semanal de cada línea', YO, 'Viernes 4'],
   ['prog', 'R22', 'Resolver cada urgencia aplicando las reglas de prioridad', YO, '1 hoy'],
   ['prog', 'R23', 'Decidir las urgencias en conflicto que escala el agente', 'Manuel Castro', '1 por escalar'],
@@ -536,12 +550,24 @@ ITEMS.push({ id: 'n1', fase: 'plan', tipo: 'producto', fuente: 'Alta en la plani
   prop: '<b>Propuesta:</b> planificarla en Termo 3 la semana 51 con el tiempo de ciclo de la prueba más un 10 % de margen, y validarlo tras la primera orden.',
   imp: [['Ocupa 18 h de Termo 3', 't-grey'], ['Tiempo de ciclo sin validar', 't-amber']],
   acts: [['Aprobar inclusión', 'ok', 'Aprobada: la Bandeja 3C entra en la S51 y Comercial puede confirmar el pedido.'], ['Rechazar', 'no', 'Rechazada: Comercial recibe el motivo.']], efecto: 'producto' });
+ITEMS.push({ id: 'x1', fase: 'nec', tipo: 'bobina', fuente: 'INT-05 · Ajuste de extrusión', resp: 'R18', plazo: 'Hoy 18:00', nivel: 'hoy',
+  titulo: 'La bobina de la OF-4421 (Termo 3) llega con 4 h de margen',
+  ctx: 'E2 termina el cristal (OF-E-890) el miércoles a las 09:00 y Termo 3 arranca a las 13:00. El mínimo es 8 h de cobertura.',
+  prop: '<b>Propuesta:</b> adelantar 5 h el cristal en E2 y pasar detrás el cambio a negro. El negro de Termo 6 pasa de 15 h a 10 h de margen: sigue por encima del mínimo.',
+  imp: [['Margen de 4 h a 9 h', 't-green'], ['Termo 6: de 15 h a 10 h', 't-grey'], ['0 cambios de más', 't-green']],
+  acts: [['Aprobar ajuste', 'ok', 'Aprobado: E2 adelanta el cristal 5 h y Juan Manuel queda avisado.'], ['Rechazar', 'no', 'Rechazado: la OF-4421 sigue con 4 h de margen.']], efecto: 'extrusion' });
+ITEMS.push({ id: 'm1', fase: 'nec', tipo: 'bobina', fuente: 'INT-05 · Faltas · escalada por Bárbara Ayuste a Antonio Nogales', resp: 'R19 · R20', plazo: 'Mañana 12:00', nivel: 'pronto',
+  titulo: 'Faltan 300 kg de masterbatch negro para la OF-E-885 (E1, jueves 3)',
+  ctx: 'El proveedor habitual no sirve hasta el lunes 7. Antonio Nogales tiene una alternativa: otro proveedor homologado lo sirve en 48 h a un 8 % más.',
+  prop: '<b>Propuesta:</b> comprar los 300 kg al proveedor alternativo (unos 150 € más) y mantener la OF-E-885. El plan B es partir la orden y fabricar la mitad el lunes, con la bobina negra de Termo 5 muy justa.',
+  imp: [['Unos 150 € más', 't-grey'], ['Evita mover 2 órdenes de Termo 5', 't-green']],
+  acts: [['Comprar al alternativo', 'ok', 'Aprobado: Antonio lanza el pedido al proveedor alternativo y Bárbara lo sigue.'], ['Partir la orden', 'no', 'Plan B: la OF-E-885 se parte y Termo 5 se reprograma con Juan Manuel.']], efecto: 'mb' });
 // criticidad para «Necesita tu aprobación»: cuánto bloquea el proceso y cuándo vence
 const CRIT = {
   b1: [100, 'Para Termo 2 a las 14:30'], l1: [92, 'Para Termo 1 esta noche'], u2: [88, 'Saca de fecha un pedido'],
   s1: [82, '3 clientes sin aviso'], n1: [80, 'Comercial espera para confirmar'], u1: [76, 'Comercial espera respuesta'],
   f1: [74, '14 pedidos sin fecha confirmada'], p1: [70, 'Mes congelado: solo tú lo abres'], st1: [60, 'Rotura el lunes'],
-  p2: [45, 'Para la reunión del miércoles'], q1: [30, 'Dato de los KPIs'], c1: [20, 'Para el lunes'],
+  x1: [66, 'Termo 3 arranca mañana justo'], m1: [64, 'E1 lo necesita el jueves'], p2: [45, 'Para la reunión del miércoles'], q1: [30, 'Dato de los KPIs'], c1: [20, 'Para el lunes'],
 };
 ITEMS.forEach(i => { [i.crit, i.porque] = CRIT[i.id] || [0, '']; });
 const porCrit = () => pendientes().sort((a, b) => b.crit - a.crit);
@@ -580,6 +606,7 @@ const KPIS = {
   nec: [
     { nom: 'Paradas por falta de material', uni: 'min/t', d: 2, mas: false, base: 5.34, obj: 3.23, serie: [6.80, 7.40, 6.10, 5.50, 4.90, 4.60] },
     { nom: 'Faltas resueltas antes de llegar a la línea', uni: '%', d: 0, mas: true, base: null, obj: 90, serie: [null, null, null, 62, 70, 76], pp: true, nota: 'Se mide desde octubre' },
+    { nom: 'Horas de termo esperando bobina', uni: 'h/mes', d: 0, mas: false, base: 57, obj: 29, serie: [64, 60, 58, 52, 47, 41], nota: '688 h en los últimos 12 meses' },
   ],
   prog: [
     { nom: 'Cambios por cada 100 t', uni: '', d: 1, mas: false, base: 23.5, obj: 19.4, serie: [24.1, 23.8, 23.0, 23.6, 22.8, 22.1] },
@@ -1475,6 +1502,139 @@ function bindPlan(c) {
   on('[data-capv]', b => { estado.capVista = b.dataset.capv; quietoG('blk-capacidad'); });
 }
 
+// ================================================================ pestaña Necesidades, por responsabilidad
+// R18 · bobina por orden de termo en las próximas 72 h: [línea, orden, producto, arranca, calidad, de dónde sale, margen en h (null = en stock)]
+const COBB = () => [
+  estado.bobina ? ['Termo 2', 'OF-4425', 'Cesta 500 g', 'Hoy 15:30', 'Cristal', 'En stock · adelantada', null] : ['Termo 2', 'OF-4418', 'Cesta 500 g', 'Hoy 14:30', 'Cristal', 'E1 · OF-E-882 · lista hoy 21:00 por la avería', -6.5],
+  estado.bobina ? ['Termo 2', 'OF-4418', 'Cesta 500 g', 'Mié 14:30', 'Cristal', 'E1 · OF-E-882 · lista hoy 21:00', 17.5] : null,
+  ['Termo 1', 'OF-4430', 'Tarrina 500 g', estado.molde ? 'Mié 10:00' : 'Mié 04:00', 'Cristal', 'En stock', null],
+  ['Termo 4', 'OF-4428', 'Cesta 500 g', 'Mié 12:00', 'Cristal', 'En stock', null],
+  ['Termo 3', 'OF-4421', 'Bandeja 2C', 'Mié 13:00', 'Cristal', estado.extrusion ? 'E2 · OF-E-890 · adelantada: lista mié 04:00' : 'E2 · OF-E-890 · al 60 %: lista mié 09:00', estado.extrusion ? 9 : 4],
+  ['Termo 2', 'OF-4440', 'Cesta 250 g', estado.bobina ? 'Jue 08:00' : 'Jue 07:00', 'Cristal', 'E1 · OF-E-884 · lista mié 20:00', estado.bobina ? 12 : 11],
+  ['Termo 6', 'OF-4438', 'Tarrina 500 g', 'Jue 12:00', 'Negro', estado.extrusion ? 'E2 · OF-E-891 · lista jue 02:00' : 'E2 · OF-E-891 · lista mié 21:00', estado.extrusion ? 10 : 15],
+  ['Termo 5', 'OF-4433', 'Cesta 250 g', 'Jue 06:00', 'Negro', 'En stock', null],
+].filter(Boolean).sort((a, b) => (a[6] ?? 99) - (b[6] ?? 99));
+const MIN_BOB = 8;
+// R19 · R20 · faltas del MRP que revisa INT-05: [clave, material, falta el, cantidad, para, acción propuesta, quién, tipo]
+const FALTAS = [
+  ['fm', 'Masterbatch negro', 'Jue 3', '300 kg', 'OF-E-885 · E1', 'Escalada a Antonio Nogales (R20): el proveedor no sirve hasta el lunes 7', 'Antonio', 'm1'],
+  ['ff', 'Film estirable', 'Mié 9', '40 bobinas', 'Expediciones', 'Adelantar al lunes 7 el pedido abierto', 'Bárbara', 'aprobar'],
+  ['fb', 'Bolsas 60×80', 'Lun 7', '5.000 uds', 'OF-4446 · Termo 5', 'Usar la medida 60×90, que hay en stock (validado por Calidad)', 'Bárbara', 'aprobar'],
+  ['fc', 'Cajas 600×400', 'Vie 4', '1.200 uds', 'OF-4428 · Termo 4', 'Pedido urgente: llegan el jueves 3', 'Bárbara', 'resuelta'],
+  ['fg', 'Granza rPET', 'Lun 14', '2 t', 'Extrusión · S51', 'Llega a tiempo con el pedido actual', '—', 'plazo'],
+];
+// R17 · propuesta de fabricación de PT: [material, descripción, consumo t/día, cobertura en días, línea, cuándo, nota]
+const PROP_PT = [
+  ['21455', 'Cesta 500 g', 1.5, 3, 'Termo 4', 'Vie 4', 'Detrás de la OF-4428 con el mismo molde (M-215): sin cambio de más. Se rompe el lunes 7.'],
+  ['21310', 'Cesta 250 g · fresa', 2.4, 9, 'Termo 5', 'S51', 'Campaña de fresa: el consumo sube un 34 %.'],
+  ['30518', 'Bandeja 2C · 220', 0.9, 12, 'Termo 3', 'S51', 'Junto a la OF-4444, que usa el molde M-306.'],
+  ['40105', 'Tarrina 500 g', 0.8, 11, 'Termo 6', 'S50', 'Hueco libre en Termo 6 el jueves 10.'],
+  ['40110', 'Tarrina 1 kg', 0.3, 8, 'Termo 1', 'S51', 'Demanda muy irregular: en R12 se propone pasarla a contra pedido.'],
+  ['30620', 'Bandeja 3C · nueva', null, null, 'Termo 3', 'S51', 'Pedido de 25 t de un cliente de proteína.'],
+];
+const SEG_BASE = { 21455: 'A · MTS', 40105: 'B · MTS', 30620: 'B · MTO' };
+const segDe = mat => estado.sdec[mat]?.seg || (r => r && r[2] !== 'sin segmento' ? r[2] : null)(SEGS.find(r => r[0] === mat)) || SEG_BASE[mat];
+Object.assign(estado, { pdec: {}, fa: {} });
+function decPT(mat) {
+  if (estado.pdec[mat]) return estado.pdec[mat];
+  if (mat === '21455' && estado.hechos.st1) return estado.stock ? { acc: 'conv', t: 18, origen: 'aprobada en «Mi día»' } : { acc: 'desc', origen: 'descartada en «Mi día»' };
+  return null;
+}
+function propPT(r) {
+  const [mat, , cd, cub] = r, sg = segDe(mat), mto = sg.includes('MTO');
+  if (mat === '30620') return estado.producto ? { t: 25, rec: 'conv', sg, txt: 'Contra pedido' } : { t: 25, rec: 'espera', sg, txt: 'Espera a que apruebes el alta del producto' };
+  if (mto) return { t: 0, rec: 'desc', sg, txt: 'Ahora es contra pedido (R12): se fabrica cuando entre el pedido' };
+  return { t: Math.max(1, Math.round(cd * (DOBJ(sg) - cub))), rec: 'conv', sg, txt: `Para volver a ${DOBJ(sg)} días de cobertura` };
+}
+const abiertasFaltas = () => FALTAS.filter(f => (f[7] === 'aprobar' && !estado.fa[f[0]]) || (f[7] === 'm1' && !estado.hechos.m1)).length;
+
+function blqBobina() {
+  const filas = COBB(), bajas = filas.filter(r => r[6] != null && r[6] < MIN_BOB).length;
+  const X = h => (Math.max(-12, Math.min(24, h)) + 12) / 36 * 100;
+  const barra = h => { if (h == null) return `<div class="mcell"><div class="mbar"><span class="z"></span><span class="mn"></span><span class="v s" style="left:${X(0)}%;width:${X(24) - X(0)}%"></span></div><span class="mono">en stock</span></div>`;
+    const cls = h < 0 ? 'r' : h < MIN_BOB ? 'a' : 'g', a = Math.min(X(0), X(h)), w = Math.abs(X(h) - X(0));
+    return `<div class="mcell"><div class="mbar"><span class="z"></span><span class="mn"></span><span class="v ${cls}" style="left:${a}%;width:${w}%"></span></div><span class="mono">${h > 0 ? '+' : h < 0 ? '−' : ''}${fmt(Math.abs(h), h % 1 ? 1 : 0)} h</span></div>`; };
+  const est = h => h == null ? ok('en stock') : h < 0 ? mal('sin bobina') : h < MIN_BOB ? ojo('poco margen') : ok('cubierta');
+  const t = tabla(['Orden', 'Arranca', 'Bobina', 'Margen al arrancar', ''], filas.map(([l, of, pr, arr, cal, de, h]) =>
+    [`<b class="nw">${of}</b><div class="sub">${l} · ${pr}</div>`, `<span class="nw">${arr}</span>`, `${cal}<div class="sub">${de}</div>`, barra(h), est(h)]));
+  const lado = `<div class="stat"><div class="sub">Stock de bobina frente a lo que piden los termos en 72 h</div>
+      ${tabla(['Calidad', ['Stock (t)', 1], ['Necesidad (t)', 1], ['Cubre', 1]], [['Cristal', '38', '52', '52 h'], ['Negro', '21', '18', 'más de 72 h']])}</div>
+    <div class="stat" style="margin-top:10px"><div class="sub">Extrusoras ahora</div>
+      <div class="row" style="margin-top:8px"><b>E1</b> ${mal('avería desde las 08:00')} <span class="sub">tornillo · vuelve hacia las 13:00</span></div>
+      <div class="row" style="margin-top:6px"><b>E2</b> ${ok('en marcha')} <span class="sub">cristal OF-E-890 al 60 %</span></div></div>`;
+  const props = ['b1', 'x1'].map(id => tarjeta(ITEMS.find(i => i.id === id))).join('');
+  return `<section class="card pad" id="blk-bobina">${rhead('R18', 'Bobina para cada orden de termo', 'Tú planificas el semielaborado para que esté antes del arranque (R18) · INT-05 cruza el programa de los termos con la bobina y la extrusión',
+      bajas ? ojo(pl(bajas, 'orden con poco margen', 'órdenes con poco margen')) : ok('Todas cubiertas'))}
+    <div class="dos ancho" style="margin-top:12px"><div>${t}
+      <div class="legend"><span><i class="sw" style="background:var(--red)"></i>Sin bobina al arrancar</span><span><i class="sw" style="background:var(--amber)"></i>Menos de ${MIN_BOB} h de margen</span><span><i class="sw" style="background:var(--green)"></i>Cubierta</span><span>Raya continua: 0 h · discontinua: ${MIN_BOB} h de cobertura mínima</span></div></div>
+      <div>${lado}</div></div>
+    <h3 class="ptitle" style="margin-top:14px">Propuestas del agente</h3><div class="items" style="margin-top:8px">${props}</div></section>`;
+}
+function blqFaltas() {
+  const fila = ([k, mat, cuando, cant, para, acc, quien, tipo]) => {
+    let st;
+    if (tipo === 'resuelta') st = ok('resuelta');
+    else if (tipo === 'plazo') st = ok('en plazo');
+    else if (tipo === 'm1') st = estado.hechos.m1 ? ok(estado.mb ? 'compra al alternativo' : 'orden partida') : `${ojo('decide tú')} <button class="lnk" data-scroll="it-m1">Ver propuesta ›</button>`;
+    else st = estado.fa[k] ? `${estado.fa[k] === 'ok' ? ok('aprobada') : pill('Bárbara busca otra', 't-grey')} <button class="lnk" data-fadeshacer="${k}">Deshacer</button>`
+      : `<div class="row" style="gap:4px"><button class="btn small primary" data-fa="${k}" data-v="ok">Aprobar acción</button><button class="btn small" data-fa="${k}" data-v="otra">Pedir otra</button></div>`;
+    return [`<b>${mat}</b><div class="sub">${cant} · para ${para}</div>`, cuando, acc, quien, st];
+  };
+  const n = abiertasFaltas();
+  return `<section class="card pad" id="blk-faltas">${rhead('R19 · R20', 'Faltas de materia prima y auxiliares', 'Bárbara Ayuste las resuelve (R19) y Antonio Nogales negocia con el proveedor las que no llegan en plazo (R20) · tú apruebas la acción',
+      n ? ojo(pl(n, 'por aprobar', 'por aprobar')) : ok('Sin faltas abiertas'))}
+    <div class="aviso" style="margin-top:10px">INT-05 revisa el MRP cada mañana y propone una acción para cada falta antes de que llegue a la línea. Si el proveedor no llega, Bárbara la escala a Antonio, que tiene 2 días laborables para traer una solución.</div>
+    ${tabla(['Material', 'Falta el', 'Acción propuesta', 'Quién', 'Estado'], FALTAS.map(fila))}
+    <div class="grid-2" style="margin-top:14px">
+      <div><h3 class="ptitle">Caso abierto con proveedor · R20</h3>
+        ${tabla(['Falta', 'Escalada', 'Vence', 'Estado'], [['Masterbatch negro · 300 kg', 'Lun 30/11', 'Mié 2/12', estado.hechos.m1 ? ok('cerrado') : ojo('alternativa lista')]])}
+        <div class="sub" style="margin-top:4px">Últimos 3 meses: 7 casos, 5 cerrados en plazo.</div></div>
+      <div class="items">${tarjeta(ITEMS.find(i => i.id === 'm1'))}</div></div></section>`;
+}
+function blqPT() {
+  const filas = PROP_PT.map(r => {
+    const [mat, desc, cd, cub, lin, cuando, nota] = r, p = propPT(r), d = decPT(mat), idT = 'pt-' + mat;
+    const cob = cub == null ? '<span class="sub">sin stock: contra pedido</span>'
+      : `<div class="mcell"><div class="cobb"><span style="width:${Math.min(100, cub / DOBJ(p.sg) * 100)}%;background:${cub / DOBJ(p.sg) < .4 ? 'var(--red)' : 'var(--amber)'}"></span></div><span class="mono">${cub} de ${DOBJ(p.sg)} d</span></div>`;
+    const acc = d ? `${d.acc === 'conv' ? ok(`${d.t} t · ${lin} · ${cuando}`) : pill('Descartada', 't-grey')} <button class="lnk" data-ptdeshacer="${mat}">Deshacer</button>${d.origen ? `<div class="sub">${d.origen}</div>` : ''}`
+      : p.rec === 'espera' ? `${ojo('espera al alta')} <button class="lnk" data-ir="plan">Ir al alta ›</button>`
+      : `<div class="row" style="gap:4px"><input type="number" class="pin" id="${idT}" value="${p.t}" min="0" step="1" style="width:64px" aria-label="Toneladas para ${mat}"><span class="sub">t</span>
+          <button class="btn small ${p.rec === 'conv' ? 'primary' : ''}" data-ptconv="${mat}">Convertir</button><button class="btn small ${p.rec === 'desc' ? 'primary' : ''}" data-ptdesc="${mat}">Descartar</button></div>`;
+    return [`<b>${desc}</b><div class="sub">${mat} · ${p.sg}</div>`, cob, `<b>${p.rec === 'desc' ? 'No fabricar' : `${p.t} t · ${lin} · ${cuando}`}</b><div class="sub">${p.txt}. ${nota}</div>`, acc];
+  });
+  const pend = PROP_PT.filter(r => !decPT(r[0]) && propPT(r).rec !== 'espera').length, rec = pend, esp = PROP_PT.filter(r => !decPT(r[0]) && propPT(r).rec === 'espera').length;
+  return `<section class="card pad" id="blk-pt">${rhead('R17', 'Propuesta de fabricación de producto terminado', 'Tú conviertes la propuesta del MRP en órdenes planificadas (R17) · la cantidad sale de los días objetivo de su segmento (R12)',
+      `<div class="row">${pend ? ojo(pl(pend, 'propuesta por decidir', 'propuestas por decidir')) : ok('Al día')}${esp ? pill(pl(esp, 'espera al alta', 'esperan al alta'), 't-grey') : ''}</div>`)}
+    ${tabla(['Referencia', 'Cobertura frente al objetivo', 'Propuesta', 'Decisión'], filas)}
+    <div class="between" style="margin-top:8px"><span class="sub">Si cambias el segmento de un material en Plan maestro (R12), aquí cambia su cantidad. Las órdenes convertidas pasan a Programación.</span>
+      ${rec ? `<button class="btn small primary" data-ptbulk>Aplicar lo recomendado (${rec})</button>` : ''}</div></section>`;
+}
+function vistaNec(f) {
+  const bloque = { R17: 'blk-pt', R18: 'blk-bobina', R19: 'blk-faltas', R20: 'blk-faltas' };
+  const nPT = PROP_PT.filter(r => !decPT(r[0]) && propPT(r).rec !== 'espera').length, nEsp = PROP_PT.filter(r => !decPT(r[0]) && propPT(r).rec === 'espera').length, bajas = COBB().filter(r => r[6] != null && r[6] < MIN_BOB).length, nF = abiertasFaltas();
+  const sem = { R17: (nPT ? pl(nPT, 'propuesta por decidir', 'propuestas por decidir') : 'Al día') + (nEsp ? ` · ${nEsp} espera al alta` : ''), R18: bajas ? pl(bajas, 'orden con poco margen en 72 h', 'órdenes con poco margen en 72 h') : 'Todas las órdenes con bobina',
+    R19: nF ? pl(nF, 'falta por aprobar', 'faltas por aprobar') : 'Sin faltas abiertas', R20: estado.hechos.m1 ? 'Caso cerrado' : '1 caso · vence mañana' };
+  const indice = RESP.filter(r => r[0] === 'nec').map(([, c, q, who, st]) => ({ cls: who === YO ? 'tu' : '',
+    celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, sem[c] || st, `<button class="lnk" data-scroll="${bloque[c]}">Ver ›</button>`] }));
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
+      <div class="fase-blk"><div>${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana', ''], indice)}</div>${kpisDe('nec')}</div></section>
+    ${blqBobina()}${blqFaltas()}${blqPT()}`;
+}
+function bindNec(c) {
+  const on = (sel, fn) => c.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  on('[data-fa]', b => { estado.fa[b.dataset.fa] = b.dataset.v; quietoG('blk-faltas'); });
+  on('[data-fadeshacer]', b => { delete estado.fa[b.dataset.fadeshacer]; quietoG('blk-faltas'); });
+  const st1 = (mat, conv, t) => { if (mat !== '21455') return; estado.stock = conv;
+    estado.hechos.st1 = conv ? `Aprobado: orden de ${t} t creada en Termo 4 para el viernes.` : 'Rechazado: la referencia sigue en riesgo de rotura.'; };
+  on('[data-ptconv]', b => { const mat = b.dataset.ptconv, t = +document.getElementById('pt-' + mat).value; if (!(t > 0)) return;
+    estado.pdec[mat] = { acc: 'conv', t }; st1(mat, true, t); quietoG('blk-pt'); });
+  on('[data-ptdesc]', b => { const mat = b.dataset.ptdesc; estado.pdec[mat] = { acc: 'desc' }; st1(mat, false); quietoG('blk-pt'); });
+  on('[data-ptdeshacer]', b => { const mat = b.dataset.ptdeshacer; delete estado.pdec[mat]; if (mat === '21455') { delete estado.hechos.st1; estado.stock = false; } quietoG('blk-pt'); });
+  on('[data-ptbulk]', () => { PROP_PT.forEach(r => { const p = propPT(r); if (decPT(r[0]) || p.rec === 'espera') return;
+    estado.pdec[r[0]] = p.rec === 'conv' ? { acc: 'conv', t: p.t } : { acc: 'desc' }; st1(r[0], p.rec === 'conv', p.t); }); quietoG('blk-pt'); });
+}
+
 function vistaPrevision(f) {
   const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
   const pendDic = PROP['2026_12'].filter(r => !estado.dec['2026_12|' + r[0]]).length;
@@ -1519,6 +1679,7 @@ function bindPrev(c) {
 function vistaFase(f) {
   if (f.id === 'prev') return vistaPrevision(f);
   if (f.id === 'plan') return vistaPlan(f);
+  if (f.id === 'nec') return vistaNec(f);
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
   return `${procesos()}
     <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
@@ -1531,7 +1692,7 @@ function pintar() {
   pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
-  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c);
+  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
   c.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { estado.horizonte = +b.dataset.hz; pintar(); });
   c.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { estado.respondiendo = +b.dataset.resp; pintar(); const i = c.querySelector('form.resp input'); if (i) i.focus(); });

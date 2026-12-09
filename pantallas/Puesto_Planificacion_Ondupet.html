@@ -198,6 +198,14 @@ tr.sub-reg td { background: var(--line-2); }
 .pin { width: 110px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 12.5px; background: var(--card); color: var(--ink); text-align: right; }
 .dates input { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 12.5px; background: var(--card); color: var(--ink); margin-left: 4px; }
 @media (max-width: 600px) { .fbars { gap: 4px; } .fb .fs { display: none; } .fb { font-size: 10px; } }
+/* plan maestro */
+td .lnk { white-space: nowrap; }
+.heat td.real-c { background: var(--line-2); text-align: center; font-weight: 600; }
+.escs { display: grid; gap: 6px; margin-top: 8px; }
+.esc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; cursor: pointer; }
+.esc.on { border-color: var(--eyebrow); background: var(--blue-bg); }
+.esc > span:nth-child(2) { display: grid; }
+@media (max-width: 600px) { .esc { grid-template-columns: auto minmax(0, 1fr); } }
 /* mi día */
 .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
 @media (max-width: 700px) { .dos { grid-template-columns: minmax(0, 1fr); } }
@@ -541,7 +549,7 @@ const REUNIONES = [
 const AGENDA_RESP = [
   [0, 'R18', 'Resolver la bobina de la OF-4418', 'nec', ['Vence hoy', 't-red'], 'b1'],
   [2, 'R02', 'Cerrar la previsión de enero', 'prev', ['6 materiales sin cargar', 't-amber'], 'cierre'],
-  [2, 'R08', 'Publicar los temporales de enero', 'prev', ['Automático', 't-teal']],
+  [2, 'R08', 'Publicar los temporales de enero', 'plan', ['Tras el cierre', 't-teal'], 'temporales'],
   ...[3, 10, 17, 24].map((d, n) => [d, 'R21', `Publicar el programa de la semana ${50 + n}`, 'prog', n === 0 ? ['Propuesta lista', 't-green'] : ['En plazo', 't-grey'], n === 0 ? 's50' : null]),
   [9, 'R30', 'Entregar el análisis de atrasos de noviembre', 'seg', ['En curso', 't-amber']],
   [30, 'R12', 'Recalcular ABC/XYZ y estrategias', 'plan', ['En plazo', 't-grey']],
@@ -558,7 +566,8 @@ const KPIS = {
   ],
   plan: [
     { nom: 'Días de stock de PT', uni: 'días', d: 1, mas: false, base: 18.4, obj: 15.5, serie: [19.2, 18.9, 18.6, 18.3, 17.1, 15.3] },
-    { nom: 'Saturación de los termos', uni: '%', pendiente: true, nota: 'Se medirá con ACC-03 (carga frente a capacidad)' },
+    { nom: 'Pedidos con fecha confirmada en un día', uni: '%', d: 0, mas: true, base: null, obj: 95, serie: [null, null, null, 62, 71, 80], pp: true, nota: 'Se mide desde octubre' },
+    { nom: 'Saturación real de los termos', uni: '%', pendiente: true, nota: 'ACC-03 ya da la carga planificada; falta el dato real de horas con turno' },
   ],
   nec: [
     { nom: 'Paradas por falta de material', uni: 'min/t', d: 2, mas: false, base: 5.34, obj: 3.23, serie: [6.80, 7.40, 6.10, 5.50, 4.90, 4.60] },
@@ -672,7 +681,8 @@ function bindItems(root) {
   });
   root.querySelectorAll('button[data-undo]').forEach(b => b.onclick = () => {
     const it = ITEMS.find(x => x.id === b.dataset.undo);
-    delete estado.hechos[it.id]; if (it.efecto) estado[it.efecto] = false; pintar();
+    delete estado.hechos[it.id]; if (it.efecto) estado[it.efecto] = false;
+    if (it.id === 'f1') estado.f11 = false; if (it.id === 'c1') estado.escPropuesto = false; pintar();
   });
 }
 
@@ -1129,6 +1139,8 @@ function decidir(m, mat, valor) {
   estado.cambio = !!estado.hechos.p1;
 }
 function sincronizarPrev(id, tipo) {   // si se aprueba desde «Mi día», la tabla queda igual
+  if (id === 'f1' && tipo === 'ok') estado.f11 = true;
+  if (id === 'c1' && tipo === 'ok') estado.escPropuesto = true;
   if (id !== 'p1') return;
   PROP['2026_12'].forEach(([mat, vig, c]) => { if (!estado.dec['2026_12|' + mat]) estado.dec['2026_12|' + mat] = { valor: tipo === 'ok' ? vig + c : vig, origen: tipo === 'ok' ? 'Comercial' : 'sin cambio' }; });
 }
@@ -1246,6 +1258,171 @@ function blqAgotados() {
       : '<div class="empty" style="margin-top:10px">Ningún agotado registrado en esas fechas.</div>'}
     <div class="sub" style="margin-top:6px">Si un motivo está mal, ábrelo con «Ver registros» y cámbialo: el agotado pasa a valorarse donde toca (rotura, capacidad o materia prima) en el coste de los hallazgos.</div></section>`;
 }
+// ================================================================ pestaña Plan maestro, por responsabilidad
+const CARGA = [['E1', 92, 90, [92, 95, 88, 90, 94]], ['E2', 94, 96, [97, 99, 96, 93, 97]], ['Termo 1', 65, 60, [61, 58, 55, 60, 58]],
+  ['Termo 2', 86, 89, [88, 91, 86, 84, 87]], ['Termo 3', 88, 84, [85, 82, 90, 87, 86]], ['Termo 4', 74, 70, [72, 75, 78, 70, 74]],
+  ['Termo 5', 92, 95, [94, 96, 89, 91, 93]], ['Termo 6', 70, 64, [66, 63, 70, 68, 65]]];   // línea, plan nov, real nov, próximas
+const ESCENARIOS = {
+  A: ['Tarrinas a Termo 4 y sin turno de noche en Termo 1', -21, 97, 'Propuesta del agente: menos turnos, pero E2 sigue justa para la bobina negra'],
+  B: ['A + bobina negra en E1 los sábados', -15, 89, 'Alivia E2 a cambio de 6 turnos de sábado en E1'],
+  C: ['Como ahora', 0, 97, '21 turnos con poca carga en Termo 1'],
+};
+const TEMPORALES = [['Cestas 500 g', 610, 4, 96], ['Cestas 250 g', 540, 12, 104], ['Bandeja 2C', 420, -9, 88], ['Tarrina 500 g', 260, 0, 91], ['Tarrina 1 kg', 180, -18, 72]];
+const SEGS = [
+  ['21310', 'Cesta 250 g · fresa', 'B · MTS', 'A · MTS', 'Ventas de 12 meses +34 %'],
+  ['30518', 'Bandeja 2C · 220', 'A · MTS', 'B · MTS', 'Ventas de 12 meses −22 %'],
+  ['40110', 'Tarrina 1 kg', 'B · MTS', 'C · MTO', 'Demanda muy irregular (CV 0,9) y el cliente nuevo aún no pide'],
+  ['40112', 'Tarrina 500 g · 40112', 'sin segmento', 'B · MTS', 'Material nuevo; se comporta como la 40105'],
+  ['21470', 'Cesta 1 kg', 'sin segmento', 'C · MTO', '3 pedidos en 6 meses: mejor contra pedido'],
+  ['30620', 'Bandeja 3C · nueva', 'sin segmento', 'B · MTO', 'Producto nuevo: contra pedido hasta tener 6 meses de historia'],
+];
+const SEG_OPC = ['A · MTS', 'B · MTS', 'C · MTS', 'A · MTO', 'B · MTO', 'C · MTO'];
+const DOBJ = sg => sg.includes('MTO') ? 7 : { A: 15, B: 20, C: 30 }[sg[0]];
+const SINROT = [['30511', 'Bandeja 2C · 160', 9.8, 214, 'Vender con descuento a un cliente de proteína'], ['21402', 'Cesta 500 g · modelo antiguo', 7.1, 301, 'Reprocesar: molido a extrusión'],
+  ['40101', 'Tarrina 500 g · tapa antigua', 5.4, 265, 'Depreciar: diseño descatalogado'], ['21333', 'Cesta 250 g · 2 alvéolos', 4.6, 198, 'Vender con descuento'],
+  ['30509', 'Bandeja 2C · 140', 3.9, 240, 'Reprocesar: molido a extrusión']];
+const PEDIDOS = [
+  ['61905', 'Tarrina 1 kg', 9, '2026-12-09', '2026-12-12', 'Termo 1 tiene hueco el sábado 12; antes está lleno de Tarrina 500 g'],
+  ['61908', 'Cesta 250 g', 55, '2026-12-11', '2026-12-16', 'La fresa adelantada llena Termo 4 y Termo 5 hasta el martes 15'],
+  ['61910', 'Tarrina 500 g', 24, '2026-12-08', '2026-12-16', 'Termo 6 sin turno de noche: no cabe antes del miércoles 16'],
+];
+const EN_FECHA = [['61901', 'Cesta 500 g', 42, '2026-12-10'], ['61902', 'Cesta 250 g', 30, '2026-12-09'], ['61903', 'Bandeja 2C', 18, '2026-12-07'],
+  ['61904', 'Bandeja 2C', 12, '2026-12-14'], ['61906', 'Cesta 500 g', 25, '2026-12-11'], ['61907', 'Tarrina 500 g', 8, '2026-12-15'], ['61909', 'Cesta 500 g', 60, '2026-12-18'],
+  ['61911', 'Bandeja 2C', 20, '2026-12-16'], ['61912', 'Cesta 250 g', 15, '2026-12-10'], ['61913', 'Tarrina 1 kg', 6, '2026-12-21'], ['61914', 'Cesta 500 g', 35, '2026-12-17']];
+const SALDAR = [['61702', 97, '1.200', '12/11'], ['61655', 99, '300', '10/11'], ['61598', 96, '2.400', '05/11'], ['61610', 95, '1.800', '08/11'], ['61622', 98, '600', '13/11']];
+Object.assign(estado, { escenario: 'A', sdec: {}, fdec: {}, ver11: false });
+const fdia = iso => { const d = new Date(iso + 'T12:00'); return `${DIASEM[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
+function quietoG(id) { const el = document.getElementById(id), y = el ? el.getBoundingClientRect().top : 0; pintar(); const e2 = document.getElementById(id); if (e2) window.scrollBy(0, e2.getBoundingClientRect().top - y); }
+const pendPed = () => PEDIDOS.filter(r => !estado.fdec[r[0]]).length + (estado.f11 ? 0 : EN_FECHA.length);
+
+function blqCapacidad() {
+  const celda = (v, extra = '') => `<td class="c" title="${v} % de las horas con turno" style="background:color-mix(in srgb, var(--blue) ${Math.max(4, Math.round(8 + (v - 50) * 1.1))}%, var(--card))">${v >= 95 ? '⚠ ' : ''}${v} %${extra}</td>`;
+  const heat = `<div class="tscroll"><table class="heat"><tr><th>Línea</th><th style="text-align:center">Nov · real</th>${['S50', 'S51', 'S52', 'S53', 'Enero'].map(x => `<th style="text-align:center">${x}</th>`).join('')}</tr>
+    ${CARGA.map(([l, pn, rn, vs]) => { const d = rn - pn; return `<tr><td><b>${l}</b></td><td class="c real-c">${rn} %<div class="sub">plan ${pn} % · <span class="${Math.abs(d) > 3 ? 'd-mal' : 'd-igual'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</span></div></td>${vs.map(v => celda(v)).join('')}</tr>`; }).join('')}</table></div>
+    <div class="sub" style="margin-top:6px">Ocupación = horas de carga ÷ horas con turno (ACC-03). ⚠ = 95 % o más: no caben urgencias. «Nov · real» compara lo planificado con lo que pasó; en rojo, más de 3 puntos de diferencia.</div>`;
+  const esc = Object.entries(ESCENARIOS).map(([k, [n, t, e2, nota]]) => `<label class="esc ${estado.escenario === k ? 'on' : ''}"><input type="radio" name="esc" value="${k}" ${estado.escenario === k ? 'checked' : ''} ${estado.escPropuesto ? 'disabled' : ''}>
+    <span><b>${k} · ${n}</b><span class="sub">${nota}</span></span><span class="mono">${t > 0 ? '+' : t < 0 ? '−' : ''}${Math.abs(t)} turnos</span><span class="mono">E2 ${e2} %</span></label>`).join('');
+  const acta = [['Diciembre: 3 turnos en E1, E2 y Termos 2 a 5; Termos 1 y 6 a 2 turnos', 'Manuel Castro', ok('aplicado')],
+    ['Estudiar quitar el turno de noche de Termo 1 en enero', 'Victoriano', ok('propuesta de INT-02 lista')],
+    ['Valorar horas extra en E2 para la bobina negra', 'Manuel Castro', ojo('pendiente')]];
+  return `<section class="card pad" id="blk-capacidad">${rhead('R09 · R10', 'Capacidad y turnos', 'Tú preparas la carga frente a la capacidad y propones los turnos (R09) · decide Manuel Castro en la revisión mensual (R10)',
+      estado.escPropuesto ? ok('Escenario ' + estado.escenario + ' propuesto') : ojo('Revisión el lunes 7, 12:00'))}
+    <h3 class="ptitle" style="margin-top:12px">Carga frente a capacidad por línea</h3>${heat}
+    <div class="grid-2" style="margin-top:14px">
+      <div class="stat"><div class="sub">Escenarios de turnos para enero · INT-02</div><div class="escs">${esc}</div>
+        <div class="row" style="margin-top:8px">${estado.escPropuesto ? `<span class="sub">Escenario ${estado.escenario} enviado a Manuel Castro para la revisión del lunes 7.</span> <button class="lnk" data-escdeshacer>Deshacer</button>`
+          : '<button class="btn small primary" data-escprop>Llevar este escenario a la revisión</button>'}</div></div>
+      <div class="stat"><div class="sub">Acta de la última revisión de capacidad</div><div class="sv">Lunes 2 de noviembre · con Manuel Castro</div>${tabla(['Acuerdo', 'Quién', 'Estado'], acta)}</div>
+    </div></section>`;
+}
+function blqTemporales() {
+  const raros = TEMPORALES.filter(t => Math.abs(t[2]) > 15 || t[3] < 80 || t[3] > 105);
+  const filas = TEMPORALES.map(([f, h, d, u]) => [f, `<span class="mono">${fmt(h, 0)}</span>`, `<span class="mono">${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d)} %</span>`,
+    `<span class="mono">${u} %</span>`, Math.abs(d) > 15 ? ojo('cambio grande') : u < 80 ? ojo('reserva de más') : u > 105 ? ojo('reserva corta') : ok('bien')]);
+  const conf = estado.confTemp && !estado.temporales ? `<div class="aviso cong" style="margin-top:8px"><b>Antes de publicar:</b> ${raros.map(r => r[0]).join(', ')} se salen de lo normal (cambio de más del 15 % o uso de diciembre fuera del 80–105 %). Revísalos con Comercial o publícalos igualmente.
+      <div class="row" style="margin-top:6px"><button class="btn small primary" data-temp-si>Publicar igualmente</button><button class="btn small" data-temp-no>Cancelar</button></div></div>` : '';
+  return `<section class="card pad" id="blk-temporales">${rhead('R08', 'Temporales de enero', 'Tú los publicas con la previsión cerrada (R08) · los calcula ACC-05',
+      estado.temporales ? ok('Publicados') : estado.cierre ? ojo('Listos para publicar') : pill('Esperan al cierre de la previsión', 't-grey'))}
+    ${tabla(['Familia', ['Horas reservadas', 1], ['vs diciembre', 1], ['Uso en diciembre', 1], ''], filas)}
+    <div class="sub" style="margin-top:6px">Uso en diciembre = horas fabricadas ÷ horas reservadas: por debajo del 80 % se reservó de más; por encima del 105 %, se quedó corta.</div>
+    <div class="row" style="margin-top:8px"><button class="btn small primary" data-temp ${estado.temporales || !estado.cierre ? 'disabled' : ''}>${estado.temporales ? 'Temporales publicados ✓' : 'Publicar los temporales de enero'}</button>
+      ${!estado.cierre ? '<span class="sub">Se publican cuando cierres la previsión de enero (pestaña Previsión, R02).</span>' : ''}</div>${conf}</section>`;
+}
+function blqSegmentos() {
+  const filas = SEGS.map(([mat, desc, act, prop, mot]) => {
+    const d = estado.sdec[mat], idS = 'seg-' + mat;
+    const acc = d ? `${ok(d.seg + ' · ' + DOBJ(d.seg) + ' días · ' + d.origen)} <button class="lnk" data-sdeshacer="${mat}">Deshacer</button>`
+      : `<select class="pin" id="${idS}" aria-label="Segmento de ${mat}">${SEG_OPC.map(o => `<option ${o === prop ? 'selected' : ''}>${o}</option>`).join('')}</select>
+         <div class="row" style="gap:4px;margin-top:4px">${act !== 'sin segmento' ? `<button class="btn small" data-sset="${act}" data-for="${idS}">Mantener</button>` : ''}<button class="btn small" data-sset="${prop}" data-for="${idS}">Propuesta</button><button class="btn small primary" data-sapl="${mat}">Aplicar</button></div>`;
+    return [`<b>${desc}</b><div class="sub">${mat}</div>`, act === 'sin segmento' ? ojo('sin segmento') : `${act}<div class="sub">${DOBJ(act)} días</div>`, `<b>${prop}</b><div class="sub">${DOBJ(prop)} días · ${mot}</div>`, acc];
+  });
+  const pend = SEGS.filter(r => !estado.sdec[r[0]]).length, n1 = ITEMS.find(i => i.id === 'n1');
+  return `<section class="card pad" id="blk-segmentos">${rhead('R12', 'Segmentación ABC/XYZ y estrategia', 'Tú: recalculas cada trimestre y decides los materiales que cambian (R12) · Comercial valida las estrategias',
+      pend ? ojo(`${pend} por decidir · vence el 31/12`) : ok('Al día'))}
+    <div class="row" style="margin-top:10px"><span class="pill t-grey">Último recálculo: 30/09/2026</span><span class="pill t-grey">Próximo: 31/12/2026</span><span class="pill t-grey">412 materiales · 6 cambian o no tienen segmento</span></div>
+    ${tabla(['Material', 'Ahora', 'Propuesta del recálculo', 'Decisión'], filas)}
+    <div class="sub" style="margin-top:6px">Días objetivo por segmento: MTS A 15, B 20, C 30; MTO 7. Puedes aceptar la propuesta, mantener el segmento actual o elegir otro.</div>
+    <h3 class="ptitle" style="margin-top:14px">Altas en la planificación a corto plazo</h3><div class="items" style="margin-top:8px">${tarjeta(n1)}</div></section>`;
+}
+function blqStock() {
+  const seg = tabla(['Segmento', ['Días', 1], ['Objetivo', 1], ['Exceso (t)', 1], ''], [
+    ['MTS A', '14', '15', '0', ok('en objetivo')], ['MTS B', '19', '20', '0', ok('en objetivo')], ['MTS C', '38', '30', '41', mal('por encima')], ['MTO', '11', '7', '22', ojo('por encima')]]);
+  const sr = tabla(['Referencia', ['t', 1], ['Días sin moverse', 1], 'Propuesta', 'Decide Manuel Jesús'], SINROT.map(([r, d, t, dias, prop]) =>
+    [`<b>${d}</b><div class="sub">${r}</div>`, fmt(t, 1), String(dias), prop, estado.sinRot ? pill('enviada el 01/12', 't-blue') : pill('por enviar', 't-grey')]));
+  return `<section class="card pad" id="blk-stock">${rhead('R11', 'Stock por segmento y sin rotación', 'Decide Manuel Jesús Trinidad qué se vende, reprocesa o deprecia (R11) · tú preparas la propuesta con ACC-08')}
+    <div class="grid-2" style="margin-top:12px"><div><h3 class="ptitle">Cobertura por segmento</h3>${seg}</div>
+      <div><h3 class="ptitle">Sin movimiento en 6 meses <span class="sub">· 12 referencias, 46 t</span></h3>${sr}<div class="sub" style="margin-top:4px">Y 7 referencias más (15,2 t).</div>
+        <div class="row" style="margin-top:8px"><button class="btn small primary" data-sinrot ${estado.sinRot ? 'disabled' : ''}>${estado.sinRot ? 'Propuesta enviada ✓' : 'Enviar la propuesta a Manuel Jesús'}</button></div></div></div></section>`;
+}
+function blqFechas() {
+  const filas = PEDIDOS.map(([ped, prod, miles, pide, viable, mot]) => {
+    const d = estado.fdec[ped], idF = 'fe-' + ped;
+    const acc = d ? `${d.fecha < viable ? mal(fdia(d.fecha) + ' · ' + d.origen) : ok(fdia(d.fecha) + ' · ' + d.origen)} <button class="lnk" data-fdeshacer="${ped}">Deshacer</button>
+        <div class="sub">${d.fecha < viable ? 'No cabe: pasa a urgencias (INT-04) y saca de fecha a otros pedidos' : 'Mónica la confirma al cliente (R14)'}</div>`
+      : `<input type="date" class="pin" id="${idF}" value="${viable}" aria-label="Fecha para el pedido ${ped}">
+         <div class="row" style="gap:4px;margin-top:4px"><button class="btn small" data-fset="${viable}" data-for="${idF}">Viable</button><button class="btn small" data-fset="${pide}" data-for="${idF}">La que pide</button><button class="btn small primary" data-fapl="${ped}">Validar</button></div>`;
+    return [`<b>${ped}</b><div class="sub">${prod} · ${miles} mil uds</div>`, fdia(pide), `<b>${fdia(viable)}</b><div class="sub">${mot}</div>`, acc];
+  });
+  const once = estado.f11 ? `${ok('11 validadas')} <span class="sub">Mónica las confirma al cliente (R14)</span> <button class="lnk" data-f11deshacer>Deshacer</button>`
+    : '<button class="btn small primary" data-f11>Validar las 11</button>';
+  const lista11 = estado.ver11 ? tabla(['Pedido', 'Producto', ['Miles', 1], 'Fecha (pedida = viable)'], EN_FECHA.map(([p, pr, m, f]) => [p, pr, String(m), fdia(f)])) : '';
+  return `<section class="card pad" id="blk-fechas">${rhead('R13 · R14', 'Fechas de los pedidos nuevos', 'Tú validas la fecha viable que propone INT-03 (R13) · Mónica Gordillo la confirma al cliente por O2C (R14)',
+      pendPed() ? ojo(`Hoy: ${pendPed()} por validar`) : ok('Al día'))}
+    <div class="aviso" style="margin-top:10px">Plazo: un día laborable desde que entra el pedido. Si validas una fecha anterior a la viable, el pedido no cabe y pasa a urgencias.</div>
+    <h3 class="ptitle" style="margin-top:12px">3 pedidos no llegan a la fecha que pide el cliente</h3>
+    ${tabla(['Pedido', 'Pide', 'Viable según INT-03', 'Fecha que validas'], filas)}
+    <div class="between" style="margin-top:12px"><h3 class="ptitle">11 pedidos llegan a la fecha que pide el cliente</h3><div class="row">${once}<button class="lnk" data-ver11>${estado.ver11 ? 'Ocultar' : 'Ver los 11'}</button></div></div>${lista11}</section>`;
+}
+function blqCargas() {
+  return `<section class="card pad" id="blk-cargas">${rhead('R15 · R16', 'Cargas y pedidos para saldar', 'Los lleva Mónica Gordillo: vincular cargas (R15) y saldar (R16) · tú propones qué pedidos se saldan con la regla común')}
+    <div class="grid-2" style="margin-top:12px">
+      <div><h3 class="ptitle">Pedidos que cumplen la regla para saldar <span class="sub">· servidos al 95 % o más y sin movimiento en 15 días</span></h3>
+        ${tabla(['Pedido', ['Servido', 1], ['Pendiente (uds)', 1], ['Sin movimiento desde', 1]], SALDAR.map(([p, sv, pd, f]) => [`<b>${p}</b>`, sv + ' %', pd, f]))}
+        <div class="sub" style="margin-top:4px">Y 4 pedidos más.</div>
+        <div class="row" style="margin-top:8px"><button class="btn small primary" data-saldar ${estado.saldar ? 'disabled' : ''}>${estado.saldar ? 'Propuesta enviada a Mónica ✓' : 'Proponer los 9 a Mónica'}</button><span class="sub">Los valida el viernes 4</span></div></div>
+      <div><h3 class="ptitle">Cargas</h3>
+        <div class="row" style="margin-top:8px">${ok('Vinculadas al día')}${ojo('2 avisos')}</div>
+        ${tabla(['Carga', 'Aviso'], [['C-8812', 'Vinculada al pedido 61688 con 1.200 uds más de las pendientes'], ['C-8820', 'Pedido 61711 sin fecha confirmada']])}
+        <div class="sub" style="margin-top:4px">Los resuelve Mónica; aquí solo para que lo sepas.</div></div>
+    </div></section>`;
+}
+function vistaPlan(f) {
+  const bloque = { R08: 'blk-temporales', R09: 'blk-capacidad', R10: 'blk-capacidad', R11: 'blk-stock', R12: 'blk-segmentos', R13: 'blk-fechas', R14: 'blk-fechas', R15: 'blk-cargas', R16: 'blk-cargas' };
+  const pSeg = SEGS.filter(r => !estado.sdec[r[0]]).length, pPed = pendPed();
+  const sem = { R08: estado.temporales ? 'Publicados' : estado.cierre ? 'Listos para publicar' : 'Tras el cierre (jueves 3)', R09: estado.escPropuesto ? `Escenario ${estado.escenario} propuesto` : 'Lunes 7',
+    R10: estado.escPropuesto ? `Lunes 7 · llevas el escenario ${estado.escenario}` : 'Lunes 7', R11: estado.sinRot ? 'Propuesta enviada · 12 referencias' : '12 referencias · propuesta por enviar',
+    R12: pSeg ? pl(pSeg, 'material por decidir', 'materiales por decidir') : 'Al día', R13: pPed ? pl(pPed, 'pedido por validar', 'pedidos por validar') : 'Al día',
+    R14: (n => n ? pl(n, 'fecha lista para confirmar', 'fechas listas para confirmar') : 'Esperan a tu validación')((estado.f11 ? EN_FECHA.length : 0) + Object.keys(estado.fdec).length), R15: '2 avisos', R16: estado.saldar ? 'Propuesta enviada' : 'Viernes 4 · 9 propuestos' };
+  const indice = RESP.filter(r => r[0] === 'plan').map(([, c, q, who, st]) => ({ cls: who === YO ? 'tu' : '',
+    celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, sem[c] || st, `<button class="lnk" data-scroll="${bloque[c]}">Ver ›</button>`] }));
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
+      <div class="fase-blk"><div>${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana', ''], indice)}</div>${kpisDe('plan')}</div></section>
+    ${blqFechas()}${blqCapacidad()}${blqTemporales()}${blqSegmentos()}${blqStock()}${blqCargas()}`;
+}
+function bindPlan(c) {
+  c.querySelectorAll('input[name="esc"]').forEach(r => r.onchange = () => { estado.escenario = r.value; quietoG('blk-capacidad'); });
+  const on = (sel, fn) => c.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  on('[data-escprop]', () => { estado.escPropuesto = true; estado.hechos.c1 = `Escenario ${estado.escenario} llevado a la revisión de capacidad.`; quietoG('blk-capacidad'); });
+  on('[data-escdeshacer]', () => { estado.escPropuesto = false; delete estado.hechos.c1; quietoG('blk-capacidad'); });
+  on('[data-temp]', () => { if (TEMPORALES.some(t => Math.abs(t[2]) > 15 || t[3] < 80 || t[3] > 105)) estado.confTemp = true; else estado.temporales = true; quietoG('blk-temporales'); });
+  on('[data-temp-si]', () => { estado.temporales = true; estado.confTemp = false; quietoG('blk-temporales'); });
+  on('[data-temp-no]', () => { estado.confTemp = false; quietoG('blk-temporales'); });
+  on('[data-sset]', b => { document.getElementById(b.dataset.for).value = b.dataset.sset; });
+  on('[data-sapl]', b => { const mat = b.dataset.sapl, r = SEGS.find(x => x[0] === mat), v = document.getElementById('seg-' + mat).value;
+    estado.sdec[mat] = { seg: v, origen: v === r[3] ? 'propuesta' : v === r[2] ? 'se mantiene' : 'manual' }; quietoG('blk-segmentos'); });
+  on('[data-sdeshacer]', b => { delete estado.sdec[b.dataset.sdeshacer]; quietoG('blk-segmentos'); });
+  on('[data-fset]', b => { document.getElementById(b.dataset.for).value = b.dataset.fset; });
+  on('[data-fapl]', b => { const ped = b.dataset.fapl, r = PEDIDOS.find(x => x[0] === ped), v = document.getElementById('fe-' + ped).value; if (!v) return;
+    estado.fdec[ped] = { fecha: v, origen: v === r[4] ? 'viable' : v === r[3] ? 'la que pide' : 'manual' }; quietoG('blk-fechas'); });
+  on('[data-fdeshacer]', b => { delete estado.fdec[b.dataset.fdeshacer]; quietoG('blk-fechas'); });
+  on('[data-f11]', () => { estado.f11 = estado.fechas = true; estado.hechos.f1 = 'Validadas las 11 desde Plan maestro; las 3 restantes siguen en el bloque de fechas.'; quietoG('blk-fechas'); });
+  on('[data-f11deshacer]', () => { estado.f11 = estado.fechas = false; delete estado.hechos.f1; quietoG('blk-fechas'); });
+  on('[data-ver11]', () => { estado.ver11 = !estado.ver11; quietoG('blk-fechas'); });
+  on('[data-sinrot]', () => { estado.sinRot = true; quietoG('blk-stock'); });
+  on('[data-saldar]', () => { estado.saldar = true; quietoG('blk-cargas'); });
+}
+
 function vistaPrevision(f) {
   const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
   const pendDic = PROP['2026_12'].filter(r => !estado.dec['2026_12|' + r[0]]).length;
@@ -1289,6 +1466,7 @@ function bindPrev(c) {
 
 function vistaFase(f) {
   if (f.id === 'prev') return vistaPrevision(f);
+  if (f.id === 'plan') return vistaPlan(f);
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
   return `${procesos()}
     <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
@@ -1301,7 +1479,7 @@ function pintar() {
   pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
-  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c);
+  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
   c.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { estado.horizonte = +b.dataset.hz; pintar(); });
   c.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { estado.respondiendo = +b.dataset.resp; pintar(); const i = c.querySelector('form.resp input'); if (i) i.focus(); });

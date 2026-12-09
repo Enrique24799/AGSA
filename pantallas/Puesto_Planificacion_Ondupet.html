@@ -214,7 +214,19 @@ td .lnk { white-space: nowrap; }
 .esc.on { border-color: var(--eyebrow); background: var(--blue-bg); }
 .esc > span:nth-child(2) { display: grid; }
 @media (max-width: 600px) { .esc { grid-template-columns: auto minmax(0, 1fr); } }
+/* programación */
+.reglas { margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; display: grid; gap: 4px; }
+.seqs { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.chip-s { font: 600 11.5px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 4px; border-left: 4px solid var(--c); background: var(--line-2); }
+.sx { color: var(--muted); font-size: 11px; padding: 0 1px; }
+.sx.on { color: var(--orange); font-weight: 700; }
+.checks { display: grid; gap: 6px; margin-top: 8px; }
+.chk { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 12.5px; }
+@media (max-width: 600px) { .chk { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 /* necesidades */
+.mini3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.mini3 > div { display: grid; gap: 2px; font-size: 12px; color: var(--ink-2); }
+.mini3 b { font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .nw { white-space: nowrap; }
 .mcell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .mbar { position: relative; height: 12px; width: 150px; flex: none; background: var(--line-2); border-radius: 3px; }
@@ -611,6 +623,7 @@ const KPIS = {
   prog: [
     { nom: 'Cambios por cada 100 t', uni: '', d: 1, mas: false, base: 23.5, obj: 19.4, serie: [24.1, 23.8, 23.0, 23.6, 22.8, 22.1] },
     { nom: 'Urgencias en la zona congelada', uni: 'por semana', d: 1, mas: false, base: null, obj: 2, serie: [null, null, null, 4.5, 3.8, 3.0], nota: 'Se mide desde octubre' },
+    { nom: 'Cumplimiento del programa semanal', uni: '%', d: 0, mas: true, base: null, obj: 90, serie: [null, null, null, 74, 78, 81], pp: true, nota: 'Órdenes hechas en su semana y su línea · desde octubre' },
   ],
   lib: [
     { nom: 'Órdenes que arrancan con todo listo', uni: '%', d: 0, mas: true, base: null, obj: 98, serie: [88, 87, 90, 89, 91, 89], pp: true, nota: 'Bobina, material, molde y personas' },
@@ -1511,8 +1524,8 @@ const COBB = () => [
   ['Termo 4', 'OF-4428', 'Cesta 500 g', 'Mié 12:00', 'Cristal', 'En stock', null],
   ['Termo 3', 'OF-4421', 'Bandeja 2C', 'Mié 13:00', 'Cristal', estado.extrusion ? 'E2 · OF-E-890 · adelantada: lista mié 04:00' : 'E2 · OF-E-890 · al 60 %: lista mié 09:00', estado.extrusion ? 9 : 4],
   ['Termo 2', 'OF-4440', 'Cesta 250 g', estado.bobina ? 'Jue 08:00' : 'Jue 07:00', 'Cristal', 'E1 · OF-E-884 · lista mié 20:00', estado.bobina ? 12 : 11],
-  ['Termo 6', 'OF-4438', 'Tarrina 500 g', 'Jue 12:00', 'Negro', estado.extrusion ? 'E2 · OF-E-891 · lista jue 02:00' : 'E2 · OF-E-891 · lista mié 21:00', estado.extrusion ? 10 : 15],
-  ['Termo 5', 'OF-4433', 'Cesta 250 g', 'Jue 06:00', 'Negro', 'En stock', null],
+  ['Termo 6', 'OF-4441', 'Bandeja 2C', 'Jue 10:00', 'Negro', estado.extrusion ? 'E2 · OF-E-891 · lista jue 00:00' : 'E2 · OF-E-891 · lista mié 19:00', estado.extrusion ? 10 : 15],
+  ['Termo 5', 'OF-4433', 'Cesta 250 g', 'Jue 16:00', 'Negro', 'En stock', null],
 ].filter(Boolean).sort((a, b) => (a[6] ?? 99) - (b[6] ?? 99));
 const MIN_BOB = 8;
 // R19 · R20 · faltas del MRP que revisa INT-05: [clave, material, falta el, cantidad, para, acción propuesta, quién, tipo]
@@ -1635,6 +1648,134 @@ function bindNec(c) {
     estado.pdec[r[0]] = p.rec === 'conv' ? { acc: 'conv', t: p.t } : { acc: 'desc' }; st1(r[0], p.rec === 'conv', p.t); }); quietoG('blk-pt'); });
 }
 
+// ================================================================ pestaña Programación, por responsabilidad
+// R21 · semana 50: secuencia propuesta por ACC-12 por línea [línea, secuencia [familia, molde, producto], molde actual→propuesta, altura actual→propuesta, nota]
+const S50 = [
+  ['Termo 1', [['tarr', 'M-108', 'Tarrina 1 kg'], ['tarr', 'M-108', 'Tarrina 1 kg'], ['tarr', 'M-131', 'Tarrina 500 g'], ['tarr', 'M-131', 'Tarrina 500 g']], [3, 1], [1, 1], 'Agrupa las tarrinas por molde: 2 cambios menos y un pedido vuelve a entrar en fecha'],
+  ['Termo 2', [['c500', 'M-214', 'Cesta 500 g'], ['c250', 'M-210', 'Cesta 250 g'], ['c500', 'M-214', 'Cesta 500 g'], ['c500', 'M-212', 'Cesta 500 g · 4 alvéolos']], [3, 3], [3, 3], 'Igual: la Cesta 250 g tiene fecha el miércoles 9'],
+  ['Termo 3', [['band', 'M-305', 'Bandeja 2C · 220'], ['band', 'M-305', 'Bandeja 2C · 180'], ['band', 'M-306', 'Bandeja 2C · 140']], [2, 2], [3, 2], 'Ordena las bandejas de más a menos altura: 1 cambio de altura menos'],
+  ['Termo 4', [['c500', 'M-215', 'Cesta 500 g'], ['c250', 'M-211', 'Cesta 250 g'], ['c250', 'M-210', 'Cesta 250 g']], [2, 2], [2, 2], 'Igual'],
+  ['Termo 5', [['c250', 'M-210', 'Cesta 250 g'], ['c250', 'M-211', 'Cesta 250 g'], ['c250', 'M-210', 'Cesta 250 g · fresa']], [2, 2], [2, 2], 'Igual'],
+  ['Termo 6', [['tarr', 'M-131', 'Tarrina 500 g'], ['tarr', 'M-108', 'Tarrina 1 kg'], ['tarr', 'M-131', 'Tarrina 500 g']], [2, 2], [1, 1], 'Igual'],
+];
+// R24 · tiempos del maestro que no cuadran con los partes: [clave, línea, tiempo, maestro, medido, veces, desviación %, efecto]
+const TIEMPOS = [
+  ['t1', 'Termo 3', 'Cambio de altura', '1,0 h', '1,4 h', 5, 40, 'ACC-12 se queda corto unas 2 h por semana'],
+  ['t2', 'Termo 5', 'Ciclo Cesta 250 g', '6,2 s', '6,9 s', 12, 11, 'Unas 16 h al mes de carga que ACC-03 no ve'],
+  ['t3', 'E2', 'Cambio cristal → negro', '0,8 h', '1,2 h', 8, 50, 'La bobina negra sale 0,4 h más tarde de lo planificado'],
+  ['t4', 'Termo 3', 'Ciclo Bandeja 3C (nueva)', 'sin dato', '7,8 s en la prueba', 1, null, 'Se usa el de la prueba + 10 % hasta la primera orden'],
+];
+const CAMBIOS_NOV = [['De molde', 34, 4.6, 4], ['De altura', 41, 1.3, 1], ['De calidad', 19, 1.1, 1]];
+Object.assign(estado, { s50ver: 'prop', tdec: {} });
+
+function blqPrograma() {
+  return `<section class="card pad" id="blk-programa"><div class="between"><div><div class="rblk-h"><span class="rcode">72 h</span><h3 class="ptitle" style="font-size:15px">Programa en curso · extrusoras y termos</h3></div>
+      <div class="sub" style="margin-top:2px">Hoy martes 1 a viernes 4, 06:00 · zona congelada: 48 h · la extrusión va encadenada a los termos (ACC-12) · lo que apruebas en esta pantalla cambia aquí</div></div></div>
+    <div class="gantt-scroll" style="margin-top:10px"><div class="gantt" id="gantt">${gantt()}</div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--g-c500)"></i>Cesta 500 g</span><span><i class="sw" style="background:var(--g-c250)"></i>Cesta 250 g</span>
+      <span><i class="sw" style="background:var(--g-band)"></i>Bandeja 2C</span><span><i class="sw" style="background:var(--g-tarr)"></i>Tarrina</span>
+      <span><i class="sw" style="background:var(--g-cristal)"></i>Bobina cristal</span><span><i class="sw" style="background:var(--g-negro)"></i>Bobina negro</span>
+      <span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 7px)"></i>Cambio</span>
+      <span><i class="sw" style="border:1.5px dashed var(--orange);background:var(--g-prop)"></i>Propuesta pendiente</span>
+      <span>${ok('bobina lista')} ${ojo('en riesgo')} ${mal('sin bobina')}</span></div>
+    <div class="detail" id="detalle">Pulsa una orden para ver su detalle.</div>
+    <h3 class="ptitle" style="margin-top:14px">Cambios de las próximas 48 h <span class="sub">· molde y maquinista listos, con Juan Manuel</span></h3>
+    ${tabla(['Línea', 'Cuándo', 'Cambio', 'Molde', 'Maquinista'], [
+      ['Termo 1', estado.molde ? 'Mié 06:00' : 'Mié 00:00', 'Molde M-108 → M-131', estado.molde ? ok('a las 06:00') : mal('en mantenimiento'), ok('sí')],
+      ['Termo 4', 'Mié 08:00', 'Molde M-210 → M-215', ok('listo'), ojo('coincide con Termo 5')],
+      ['Termo 3', 'Mié 12:00', 'Altura', ok('listo'), ok('sí')],
+      ['Termo 5', 'Mié 22:00', 'Molde (urgencia 61872)', estado.urgencia ? ok('listo') : pill('si se acepta', 't-grey'), ok('sí')],
+      ['E1', 'Mar 21:00', 'Calidad cristal → negro', '—', ok('sí')]])}</section>`;
+}
+function blqUrgencias() {
+  const hoy = ['u1', 'u2'].map(id => tarjeta(ITEMS.find(i => i.id === id))).join('');
+  const semana = tabla(['Pedido', 'Pide', 'Zona', 'Impacto', 'Estado'], [
+    ['61872', 'Mónica', 'Fuera', '+4 h de cambio', estado.urgencia ? ok('aceptada') : estado.hechos.u1 ? mal('rechazada') : ojo('pendiente')],
+    ['61790', 'Manuel Jesús', 'Congelada', '1 pedido fuera de fecha', estado.escala ? pill('escalada a Manuel Castro', 't-blue') : estado.hechos.u2 ? pill('la decides tú', 't-grey') : ojo('pendiente')],
+    ['61733', 'Mónica', 'Congelada', '+8 h de cambio', mal('rechazada el lunes')],
+    ['61701', 'Mónica', 'Fuera', 'Sin impacto', ok('aceptada el lunes')]]);
+  const horas = 4 + (estado.urgencia ? 4 : 0);
+  const n = ['u1', 'u2'].filter(id => !estado.hechos[id]).length;
+  return `<section class="card pad" id="blk-urg">${rhead('R22 · R23', 'Urgencias', 'Tú resuelves cada urgencia con las reglas de prioridad (R22) · Manuel Castro decide las que están en conflicto (R23) · INT-04 calcula el impacto',
+      n ? ojo(pl(n, 'por decidir hoy', 'por decidir hoy')) : ok('Al día'))}
+    <div class="grid-2" style="margin-top:12px">
+      <div class="stat"><div class="sub">Reglas de prioridad que aplica INT-04 ${pill('provisionales · por definir', 't-amber')}</div>
+        <ol class="reglas"><li><b>Fuera de la zona congelada</b> (más de 48 h): se acepta si ningún pedido sale de su fecha confirmada.</li>
+          <li><b>Dentro de la zona congelada</b>: no se acepta sin el visto bueno de Manuel Castro (R23), con el impacto en horas, pedidos y margen.</li>
+          <li><b>Si las reglas no lo resuelven</b>, el agente lo escala y no decide.</li></ol></div>
+      <div class="stat"><div class="sub">Esta semana</div>
+        <div class="mini3"><div><b>4</b><span>urgencias recibidas</span></div><div><b>2</b><span>en zona congelada · objetivo 2 o menos</span></div><div><b>+${horas} h</b><span>de cambio añadidas</span></div></div>
+        <div class="sub" style="margin-top:8px">Las urgencias de logística (INT-06) entrarán aquí cuando estén definidas.</div></div></div>
+    <h3 class="ptitle" style="margin-top:14px">Por decidir hoy</h3><div class="items" style="margin-top:8px">${hoy}</div>
+    <h3 class="ptitle" style="margin-top:14px">Urgencias de la semana</h3>${semana}</section>`;
+}
+function blqS50() {
+  const m = S50.reduce((a, r) => [a[0] + r[2][0], a[1] + r[2][1]], [0, 0]), al = S50.reduce((a, r) => [a[0] + r[3][0], a[1] + r[3][1]], [0, 0]);
+  const hAct = m[0] * 4 + al[0] + 5, hProp = m[1] * 4 + al[1] + 5;
+  const dlt = (a, b, u = '') => a === b ? `<span class="sub">igual</span>` : `<span class="${b < a ? 'd-bien' : 'd-mal'}">${b < a ? '−' : '+'}${Math.abs(a - b)}${u}</span>`;
+  const resumen = tabla(['', ['Actual', 1], ['Propuesta ACC-12', 1], ['', 1]], [
+    ['Cambios de molde (4 h)', m[0], m[1], dlt(m[0], m[1])], ['Cambios de altura (1 h)', al[0], al[1], dlt(al[0], al[1])], ['Cambios de calidad en termos (1 h)', 5, 5, dlt(5, 5)],
+    ['Horas de cambio en termos', hAct, hProp, dlt(hAct, hProp, ' h')], ['Pedidos fuera de fecha', 2, 1, dlt(2, 1)]]);
+  const sec = S50.map(([l, sq, mo, alt, nota]) => {
+    const chips = sq.map(([fam, mol, pr], i) => `${i ? `<span class="sx ${sq[i - 1][1] !== mol ? 'on' : ''}" title="${sq[i - 1][1] !== mol ? 'Cambio de molde' : 'Mismo molde'}">${sq[i - 1][1] !== mol ? '⇄' : '·'}</span>` : ''}<span class="chip-s" style="--c:${FAM[fam]}" title="${pr}">${mol}</span>`).join('');
+    return [`<b>${l}</b>`, `<div class="seqs">${chips}</div><div class="sub">${nota}</div>`, `${mo[0]} → <b>${mo[1]}</b>`, `${alt[0]} → <b>${alt[1]}</b>`];
+  });
+  const checks = [
+    [ok('bobina'), 'INT-05: todas las órdenes de la S50 tienen bobina planificada. E2 al 97 %: la bobina negra va justa.'],
+    [estado.hechos.m1 ? ok('materiales') : ojo('materiales'), estado.hechos.m1 ? 'Masterbatch negro resuelto.' : 'Falta masterbatch negro para la OF-E-885: decídelo en Necesidades (R19 · R20).'],
+    [ok('moldes'), 'El M-306 tiene revisión el lunes 7 por la mañana: la propuesta lo usa a partir del martes.'],
+    [ojo('personas'), 'Lunes 7 a las 08:00 coinciden los cambios de Termo 4 y Termo 5 con un solo maquinista: la propuesta separa 2 h el de Termo 5.'],
+    [pill('festivo', 't-grey'), 'Martes 8 festivo: 4 días de producción.']];
+  const pub = estado.s50 ? `<div class="row">${ok(`Publicado: ${estado.s50ver === 'prop' ? 'propuesta de ACC-12' : 'programa actual'}`)}<span class="sub">Queda congelado en sus primeras 48 h.</span><button class="lnk" data-s50deshacer>Deshacer</button></div>`
+    : `<div class="row"><div class="seg" role="group" aria-label="Qué publicar">${[['prop', 'Propuesta ACC-12'], ['act', 'Programa actual']].map(([k, t]) => `<button data-s50ver="${k}" aria-pressed="${estado.s50ver === k}">${t}</button>`).join('')}</div>
+        <button class="btn small primary" data-s50pub>Publicar el programa de la S50</button><span class="sub">Plazo: viernes 4, último día laborable de la semana anterior</span></div>`;
+  return `<section class="card pad" id="blk-s50">${rhead('R21', 'Programa de la semana 50', 'Tú publicas el programa de cada línea (R21) · ACC-12 propone la secuencia por ciclo, molde y altura · Juan Manuel opina antes de publicar',
+      estado.s50 ? ok('Publicado') : ojo('Publicar el viernes 4'))}
+    <div class="dos ancho" style="margin-top:12px"><div><h3 class="ptitle">Secuencia propuesta por línea</h3>${tabla(['Línea', 'Secuencia de moldes', ['Moldes', 1], ['Alturas', 1]], sec)}</div>
+      <div><h3 class="ptitle">Actual frente a la propuesta</h3>${resumen}</div></div>
+    <h3 class="ptitle" style="margin-top:14px">Comprobaciones antes de publicar</h3>
+    <div class="checks">${checks.map(([p, t]) => `<div class="chk">${p}<span>${t}</span></div>`).join('')}</div>
+    <div style="margin-top:12px">${pub}</div></section>`;
+}
+function blqTiempos() {
+  const exceso = CAMBIOS_NOV.reduce((a, [, n, med, obj]) => a + n * (med - obj), 0);
+  const camb = tabla(['Cambio', ['En noviembre', 1], ['Duración media', 1], ['Objetivo', 1], ''], CAMBIOS_NOV.map(([t, n, med, obj]) =>
+    [t, String(n), fmt(med, 1) + ' h', fmt(obj, 0) + ' h', (d => d > 10 ? ojo(`+${d} %`) : ok(`+${d} %`))(Math.round((med - obj) / obj * 100))]));
+  const pend = TIEMPOS.filter(t => !estado.tdec[t[0]]);
+  const filas = TIEMPOS.map(([k, l, t, ma, me, v, d, ef]) => [`<b>${l}</b><div class="sub">${t}</div>`, ma, me, String(v), `<span class="nw">${d == null ? pill('nuevo', 't-blue') : d > 10 ? ojo(`+${d} %`) : ok(`+${d} %`)}</span>`, ef,
+    estado.tdec[k] ? `${pill('enviado a Juan Manuel', 't-blue')} <button class="lnk" data-tdeshacer="${k}">Deshacer</button>` : `<button class="btn small nw" data-tenv="${k}">Pedir a Juan Manuel</button>`]);
+  return `<section class="card pad" id="blk-tiempos">${rhead('R24', 'Tiempos de ciclo y de cambio', 'Juan Manuel Barroso los actualiza en el maestro (R24) · son la base de la carga (ACC-03) y de la secuencia (ACC-12) · tú le avisas de los que no cuadran',
+      pend.length ? ojo(pl(pend.length, 'por pedir', 'por pedir')) : ok('Todos pedidos'))}
+    <h3 class="ptitle" style="margin-top:12px">Tiempos del maestro que no cuadran con los partes</h3>
+        ${tabla(['Línea · tiempo', 'Maestro', 'Medido', ['Veces', 1], 'Desviación', 'Efecto', ''], filas)}
+        <div class="between" style="margin-top:8px"><span class="sub">Regla: se avisa cuando la desviación pasa del 10 % en 5 o más órdenes, y siempre en los productos nuevos.</span>
+          ${pend.length ? `<button class="btn small primary" data-tbulk>Pedir los ${pend.length} a Juan Manuel</button>` : ''}</div>
+    <h3 class="ptitle" style="margin-top:14px">Duración de los cambios frente al objetivo</h3>
+    <div class="grid-2" style="margin-top:4px"><div>${camb}</div>
+      <div class="aviso" style="align-self:start">En noviembre los cambios duraron <b>${fmt(exceso, 0)} h de termo</b> más que el objetivo (4 h molde, 1 h altura, 1 h calidad). Si el maestro tiene la duración objetivo y no la real, ACC-12 y ACC-03 planifican con tiempos que no se cumplen.</div></div></section>`;
+}
+function vistaProg(f) {
+  const bloque = { R21: 'blk-s50', R22: 'blk-urg', R23: 'blk-urg', R24: 'blk-tiempos' };
+  const nT = TIEMPOS.filter(t => !estado.tdec[t[0]]).length;
+  const sem = { R21: estado.s50 ? 'S50 publicada' : 'Viernes 4 · propuesta lista', R22: estado.hechos.u1 ? 'Al día' : '1 urgencia por decidir hoy',
+    R23: estado.hechos.u2 ? (estado.escala ? 'Escalada: decide hoy' : 'La decides tú') : '1 por escalar hoy', R24: nT ? pl(nT, 'tiempo por actualizar', 'tiempos por actualizar') : 'Pedidos a Juan Manuel' };
+  const indice = RESP.filter(r => r[0] === 'prog').map(([, c, q, who, st]) => ({ cls: who === YO ? 'tu' : '',
+    celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, sem[c] || st, `<button class="lnk" data-scroll="${bloque[c]}">Ver ›</button>`] }));
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo || f.nom}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
+      <div class="fase-blk"><div>${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana', ''], indice)}</div>${kpisDe('prog')}</div></section>
+    ${blqPrograma()}${blqUrgencias()}${blqS50()}${blqTiempos()}`;
+}
+function bindProg(c) {
+  const on = (sel, fn) => c.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  on('[data-s50ver]', b => { estado.s50ver = b.dataset.s50ver; quietoG('blk-s50'); });
+  on('[data-s50pub]', () => { estado.s50 = true; quietoG('blk-s50'); });
+  on('[data-s50deshacer]', () => { estado.s50 = false; quietoG('blk-s50'); });
+  on('[data-tenv]', b => { estado.tdec[b.dataset.tenv] = true; quietoG('blk-tiempos'); });
+  on('[data-tdeshacer]', b => { delete estado.tdec[b.dataset.tdeshacer]; quietoG('blk-tiempos'); });
+  on('[data-tbulk]', () => { TIEMPOS.forEach(t => { estado.tdec[t[0]] = true; }); quietoG('blk-tiempos'); });
+}
+
 function vistaPrevision(f) {
   const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
   const pendDic = PROP['2026_12'].filter(r => !estado.dec['2026_12|' + r[0]]).length;
@@ -1680,6 +1821,7 @@ function vistaFase(f) {
   if (f.id === 'prev') return vistaPrevision(f);
   if (f.id === 'plan') return vistaPlan(f);
   if (f.id === 'nec') return vistaNec(f);
+  if (f.id === 'prog') return vistaProg(f);
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
   return `${procesos()}
     <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
@@ -1692,7 +1834,7 @@ function pintar() {
   pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
-  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c);
+  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c); bindProg(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
   c.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { estado.horizonte = +b.dataset.hz; pintar(); });
   c.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { estado.respondiendo = +b.dataset.resp; pintar(); const i = c.querySelector('form.resp input'); if (i) i.focus(); });

@@ -200,6 +200,14 @@ tr.sub-reg td { background: var(--line-2); }
 @media (max-width: 600px) { .fbars { gap: 4px; } .fb .fs { display: none; } .fb { font-size: 10px; } }
 /* plan maestro */
 td .lnk { white-space: nowrap; }
+.heat th.hc { text-align: center; white-space: nowrap; }
+.heat td.cc { padding: 6px 8px; min-width: 74px; }
+.cnum { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cnum span { color: var(--muted); }
+.cbar { position: relative; display: flex; height: 8px; margin-top: 4px; background: var(--line-2); border-radius: 4px; overflow: hidden; }
+.cbar .f { background: var(--blue); }
+.cbar .pv { background: color-mix(in srgb, var(--blue) 45%, var(--card)); }
+.cbar::after { content: ''; position: absolute; left: 95%; top: 0; bottom: 0; border-left: 1px dashed var(--ink); }
 .heat td.real-c { background: var(--line-2); text-align: center; font-weight: 600; }
 .escs { display: grid; gap: 6px; margin-top: 8px; }
 .esc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; cursor: pointer; }
@@ -1259,9 +1267,22 @@ function blqAgotados() {
     <div class="sub" style="margin-top:6px">Si un motivo está mal, ábrelo con «Ver registros» y cámbialo: el agotado pasa a valorarse donde toca (rotura, capacidad o materia prima) en el coste de los hallazgos.</div></section>`;
 }
 // ================================================================ pestaña Plan maestro, por responsabilidad
-const CARGA = [['E1', 92, 90, [92, 95, 88, 90, 94]], ['E2', 94, 96, [97, 99, 96, 93, 97]], ['Termo 1', 65, 60, [61, 58, 55, 60, 58]],
-  ['Termo 2', 86, 89, [88, 91, 86, 84, 87]], ['Termo 3', 88, 84, [85, 82, 90, 87, 86]], ['Termo 4', 74, 70, [72, 75, 78, 70, 74]],
-  ['Termo 5', 92, 95, [94, 96, 89, 91, 93]], ['Termo 6', 70, 64, [66, 63, 70, 68, 65]]];   // línea, plan nov, real nov, próximas
+// carga frente a capacidad (ACC-03): real = lo ya planificado (órdenes y pedidos); teórica = real + previsión aún sin pedido
+const CAP_PER = {
+  sem: { hecho: 'S48 · hecha', cols: [['S49', '30 nov–6 dic', 5, 'en curso'], ['S50', '7–13 dic', 4, 'día 8 festivo'], ['S51', '14–20 dic', 5], ['S52', '21–27 dic', 4, 'día 25 festivo'],
+    ['S53', '28 dic–3 ene', 4, 'día 1 festivo'], ['S01', '4–10 ene', 4, 'día 6 festivo'], ['S02', '11–17 ene', 5], ['S03', '18–24 ene', 5]], firme: [1, .95, .82, .62, .45, .3, .18, .1] },
+  mes: { hecho: 'Nov · hecho', cols: [['Dic', '2026', 21, 'en curso'], ['Ene', '2027', 19], ['Feb', '2027', 20], ['Mar', '2027', 22]], firme: [.8, .22, .06, .02] },
+};
+const CARGA = [   // línea, turnos, hecho semana [plan, real], hecho mes [plan, real], teórica por semana, teórica por mes
+  ['E1', 3, [92, 89], [92, 90], [91, 92, 95, 88, 90, 93, 95, 94], [91, 94, 90, 96]],
+  ['E2', 3, [95, 97], [94, 96], [96, 97, 99, 96, 93, 97, 98, 96], [96, 97, 95, 99]],
+  ['Termo 1', 2, [64, 58], [65, 60], [62, 61, 58, 55, 60, 57, 59, 58], [59, 58, 62, 66]],
+  ['Termo 2', 3, [87, 90], [86, 89], [87, 88, 91, 86, 84, 88, 86, 87], [87, 87, 85, 90]],
+  ['Termo 3', 3, [88, 83], [88, 84], [86, 85, 82, 90, 87, 85, 88, 86], [86, 86, 84, 89]],
+  ['Termo 4', 3, [73, 71], [74, 70], [71, 72, 75, 78, 70, 73, 75, 74], [73, 74, 72, 77]],
+  ['Termo 5', 3, [93, 96], [92, 95], [95, 94, 96, 89, 91, 92, 94, 93], [93, 93, 91, 96]],
+  ['Termo 6', 2, [69, 62], [70, 64], [67, 66, 63, 70, 68, 64, 66, 65], [67, 65, 63, 69]],
+];
 const ESCENARIOS = {
   A: ['Tarrinas a Termo 4 y sin turno de noche en Termo 1', -21, 97, 'Propuesta del agente: menos turnos, pero E2 sigue justa para la bobina negra'],
   B: ['A + bobina negra en E1 los sábados', -15, 89, 'Alivia E2 a cambio de 6 turnos de sábado en E1'],
@@ -1290,16 +1311,43 @@ const EN_FECHA = [['61901', 'Cesta 500 g', 42, '2026-12-10'], ['61902', 'Cesta 2
   ['61904', 'Bandeja 2C', 12, '2026-12-14'], ['61906', 'Cesta 500 g', 25, '2026-12-11'], ['61907', 'Tarrina 500 g', 8, '2026-12-15'], ['61909', 'Cesta 500 g', 60, '2026-12-18'],
   ['61911', 'Bandeja 2C', 20, '2026-12-16'], ['61912', 'Cesta 250 g', 15, '2026-12-10'], ['61913', 'Tarrina 1 kg', 6, '2026-12-21'], ['61914', 'Cesta 500 g', 35, '2026-12-17']];
 const SALDAR = [['61702', 97, '1.200', '12/11'], ['61655', 99, '300', '10/11'], ['61598', 96, '2.400', '05/11'], ['61610', 95, '1.800', '08/11'], ['61622', 98, '600', '13/11']];
-Object.assign(estado, { escenario: 'A', sdec: {}, fdec: {}, ver11: false });
+Object.assign(estado, { escenario: 'A', sdec: {}, fdec: {}, ver11: false, capVista: 'sem', capModo: 'dos', verCargas: false, verSeg: false });
+const MES_HOY = 11, FIN_TRIM = MES_HOY % 3 === 2;   // diciembre: último mes del trimestre
 const fdia = iso => { const d = new Date(iso + 'T12:00'); return `${DIASEM[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`; };
 function quietoG(id) { const el = document.getElementById(id), y = el ? el.getBoundingClientRect().top : 0; pintar(); const e2 = document.getElementById(id); if (e2) window.scrollBy(0, e2.getBoundingClientRect().top - y); }
 const pendPed = () => PEDIDOS.filter(r => !estado.fdec[r[0]]).length + (estado.f11 ? 0 : EN_FECHA.length);
 
+function mapaCarga() {
+  const sem = estado.capVista === 'sem', P = CAP_PER[estado.capVista], m = estado.capModo;
+  const calor = v => `background:color-mix(in srgb, var(--blue) ${Math.max(4, Math.round(8 + (v - 50) * 1.1))}%, var(--card))`;
+  const filas = CARGA.map(([l, tur, hs, hm, ts, tm]) => (sem ? ts : tm).map((t, k) => ({ l, t, p: Math.round(t * P.firme[k]), h: tur * 8 * P.cols[k][2], col: P.cols[k] })));
+  const celda = ({ l, t, p, h, col }) => {
+    const tip = `${l} · ${col[0]} (${col[1]}, ${col[2]} días): ya planificado ${p} % (${Math.round(h * p / 100)} h) + previsión sin pedido ${t - p} % = teórica ${t} % de ${h} h con turno`;
+    if (m === 'dos') return `<td class="cc" title="${tip}"><div class="cnum"><span>${p}</span><b>${t >= 95 ? '⚠ ' : ''}${t} %</b></div><div class="cbar"><span class="f" style="width:${p}%"></span><span class="pv" style="width:${t - p}%"></span></div></td>`;
+    const v = m === 'real' ? p : t;
+    return `<td class="c" title="${tip}" style="${calor(v)}">${v >= 95 ? '⚠ ' : ''}${v} %</td>`;
+  };
+  const cab = `<tr><th>Línea</th><th class="hc">${P.hecho}<div class="sub">real frente al plan</div></th>${P.cols.map(c => `<th class="hc" title="${c[1]} · ${c[2]} días laborables${c[3] ? ' · ' + c[3] : ''}">${c[0]}<div class="sub">${sem ? c[1] : c[2] + ' días'}${c[3] === 'en curso' ? ' · en curso' : ''}</div></th>`).join('')}</tr>`;
+  const cuerpo = CARGA.map(([l, tur, hs, hm], i) => { const [pn, rn] = sem ? hs : hm, d = rn - pn;
+    return `<tr><td><b>${l}</b><div class="sub">${tur} turnos</div></td><td class="c real-c">${rn} %<div class="sub">plan ${pn} % · <span class="${Math.abs(d) > 3 ? 'd-mal' : 'd-igual'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</span></div></td>${filas[i].map(celda).join('')}</tr>`; }).join('');
+  const todas = filas.flat(), nT = todas.filter(c => c.t >= 95).length, nR = todas.filter(c => c.p >= 95).length;
+  const uni = n => sem ? (n === 1 ? 'semana' : 'semanas') : (n === 1 ? 'mes' : 'meses');
+  const porLinea = filas.map(f => [f[0].l, f.filter(c => c.t >= 95).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(([l, n], k) => k ? `${l} en ${n}` : `${l} en ${n} de ${P.cols.length} ${uni(P.cols.length)}`);
+  const lista = porLinea.length > 1 ? porLinea.slice(0, -1).join(', ') + ' y ' + porLinea[porLinea.length - 1] : porLinea[0] || '';
+  const yL = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0] || '';
+  const listaR = yL(filas.map(f => [f[0].l, f.filter(c => c.p >= 95).map(c => c.col[0])]).filter(x => x[1].length).map(([l, cs]) => `${l} en ${sem ? 'la ' : ''}${yL(cs)}`));
+  const nomUlt = sem ? 'la ' + P.cols[P.cols.length - 1][0] : { Dic: 'diciembre', Ene: 'enero', Feb: 'febrero', Mar: 'marzo' }[P.cols[P.cols.length - 1][0]];
+  const ult = filas.map(f => f[f.length - 1]), firmeUlt = Math.round(100 * ult.reduce((a, c) => a + c.p, 0) / ult.reduce((a, c) => a + c.t, 0));
+  const ctl = (attr, ops, act, lbl) => `<div class="seg" role="group" aria-label="${lbl}">${ops.map(([k, t]) => `<button ${attr}="${k}" aria-pressed="${act === k}">${t}</button>`).join('')}</div>`;
+  return `<div class="between" style="margin-top:12px"><h3 class="ptitle">Carga frente a capacidad por línea</h3>
+      <div class="row">${ctl('data-capm', [['dos', 'Las dos'], ['real', 'Real · ya planificado'], ['teor', 'Teórica · con previsión']], m, 'Carga')}${ctl('data-capv', [['sem', 'Semanas'], ['mes', 'Meses']], estado.capVista, 'Periodo')}</div></div>
+    <div class="aviso" style="margin-top:8px">${nT ? `Con la previsión pasan del 95 %: <b>${lista}</b>. Con lo ya planificado, ${nR ? 'solo ' + listaR : 'ninguna'}.` : 'Ninguna línea pasa del 95 %.'} En ${nomUlt} solo está planificado el ${firmeUlt} % de la carga: el resto es previsión sin pedido.</div>
+    <div class="tscroll" style="margin-top:8px"><table class="heat">${cab}${cuerpo}</table></div>
+    ${m === 'dos' ? '<div class="legend"><span><i class="sw" style="background:var(--blue)"></i>Ya planificado (número gris)</span><span><i class="sw" style="background:color-mix(in srgb, var(--blue) 45%, var(--card))"></i>Previsión aún sin pedido</span><span>Negrita: carga teórica · línea discontinua: 95 %</span></div>' : ''}
+    <div class="sub" style="margin-top:6px">Ocupación = horas de carga ÷ horas con turno (ACC-03), con los turnos actuales y descontando festivos. ⚠ = 95 % o más: no caben urgencias. La primera columna compara lo que se planificó con lo que se hizo; en rojo, más de 3 puntos de diferencia. Pasa el ratón por una celda para ver las horas.</div>`;
+}
 function blqCapacidad() {
-  const celda = (v, extra = '') => `<td class="c" title="${v} % de las horas con turno" style="background:color-mix(in srgb, var(--blue) ${Math.max(4, Math.round(8 + (v - 50) * 1.1))}%, var(--card))">${v >= 95 ? '⚠ ' : ''}${v} %${extra}</td>`;
-  const heat = `<div class="tscroll"><table class="heat"><tr><th>Línea</th><th style="text-align:center">Nov · real</th>${['S50', 'S51', 'S52', 'S53', 'Enero'].map(x => `<th style="text-align:center">${x}</th>`).join('')}</tr>
-    ${CARGA.map(([l, pn, rn, vs]) => { const d = rn - pn; return `<tr><td><b>${l}</b></td><td class="c real-c">${rn} %<div class="sub">plan ${pn} % · <span class="${Math.abs(d) > 3 ? 'd-mal' : 'd-igual'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</span></div></td>${vs.map(v => celda(v)).join('')}</tr>`; }).join('')}</table></div>
-    <div class="sub" style="margin-top:6px">Ocupación = horas de carga ÷ horas con turno (ACC-03). ⚠ = 95 % o más: no caben urgencias. «Nov · real» compara lo planificado con lo que pasó; en rojo, más de 3 puntos de diferencia.</div>`;
+  const heat = mapaCarga();
   const esc = Object.entries(ESCENARIOS).map(([k, [n, t, e2, nota]]) => `<label class="esc ${estado.escenario === k ? 'on' : ''}"><input type="radio" name="esc" value="${k}" ${estado.escenario === k ? 'checked' : ''} ${estado.escPropuesto ? 'disabled' : ''}>
     <span><b>${k} · ${n}</b><span class="sub">${nota}</span></span><span class="mono">${t > 0 ? '+' : t < 0 ? '−' : ''}${Math.abs(t)} turnos</span><span class="mono">E2 ${e2} %</span></label>`).join('');
   const acta = [['Diciembre: 3 turnos en E1, E2 y Termos 2 a 5; Termos 1 y 6 a 2 turnos', 'Manuel Castro', ok('aplicado')],
@@ -1307,7 +1355,7 @@ function blqCapacidad() {
     ['Valorar horas extra en E2 para la bobina negra', 'Manuel Castro', ojo('pendiente')]];
   return `<section class="card pad" id="blk-capacidad">${rhead('R09 · R10', 'Capacidad y turnos', 'Tú preparas la carga frente a la capacidad y propones los turnos (R09) · decide Manuel Castro en la revisión mensual (R10)',
       estado.escPropuesto ? ok('Escenario ' + estado.escenario + ' propuesto') : ojo('Revisión el lunes 7, 12:00'))}
-    <h3 class="ptitle" style="margin-top:12px">Carga frente a capacidad por línea</h3>${heat}
+    ${heat}
     <div class="grid-2" style="margin-top:14px">
       <div class="stat"><div class="sub">Escenarios de turnos para enero · INT-02</div><div class="escs">${esc}</div>
         <div class="row" style="margin-top:8px">${estado.escPropuesto ? `<span class="sub">Escenario ${estado.escenario} enviado a Manuel Castro para la revisión del lunes 7.</span> <button class="lnk" data-escdeshacer>Deshacer</button>`
@@ -1339,9 +1387,10 @@ function blqSegmentos() {
   const pend = SEGS.filter(r => !estado.sdec[r[0]]).length, n1 = ITEMS.find(i => i.id === 'n1');
   return `<section class="card pad" id="blk-segmentos">${rhead('R12', 'Segmentación ABC/XYZ y estrategia', 'Tú: recalculas cada trimestre y decides los materiales que cambian (R12) · Comercial valida las estrategias',
       pend ? ojo(`${pend} por decidir · vence el 31/12`) : ok('Al día'))}
-    <div class="row" style="margin-top:10px"><span class="pill t-grey">Último recálculo: 30/09/2026</span><span class="pill t-grey">Próximo: 31/12/2026</span><span class="pill t-grey">412 materiales · 6 cambian o no tienen segmento</span></div>
+    ${!FIN_TRIM && !estado.verSeg ? `<div class="between" style="margin-top:10px"><span class="sub">Próximo recálculo el 31/03: se muestra entero el último mes de cada trimestre.</span><button class="lnk" data-verseg>Ver la segmentación</button></div>` : `
+    <div class="row" style="margin-top:10px"><span class="pill t-blue">Último mes del trimestre: toca recalcular</span><span class="pill t-grey">Último recálculo: 30/09/2026</span><span class="pill t-grey">Próximo: 31/12/2026</span><span class="pill t-grey">412 materiales · 6 cambian o no tienen segmento</span></div>
     ${tabla(['Material', 'Ahora', 'Propuesta del recálculo', 'Decisión'], filas)}
-    <div class="sub" style="margin-top:6px">Días objetivo por segmento: MTS A 15, B 20, C 30; MTO 7. Puedes aceptar la propuesta, mantener el segmento actual o elegir otro.</div>
+    <div class="sub" style="margin-top:6px">Días objetivo por segmento: MTS A 15, B 20, C 30; MTO 7. Puedes aceptar la propuesta, mantener el segmento actual o elegir otro.</div>`}
     <h3 class="ptitle" style="margin-top:14px">Altas en la planificación a corto plazo</h3><div class="items" style="margin-top:8px">${tarjeta(n1)}</div></section>`;
 }
 function blqStock() {
@@ -1374,17 +1423,16 @@ function blqFechas() {
     <div class="between" style="margin-top:12px"><h3 class="ptitle">11 pedidos llegan a la fecha que pide el cliente</h3><div class="row">${once}<button class="lnk" data-ver11>${estado.ver11 ? 'Ocultar' : 'Ver los 11'}</button></div></div>${lista11}</section>`;
 }
 function blqCargas() {
-  return `<section class="card pad" id="blk-cargas">${rhead('R15 · R16', 'Cargas y pedidos para saldar', 'Los lleva Mónica Gordillo: vincular cargas (R15) y saldar (R16) · tú propones qué pedidos se saldan con la regla común')}
-    <div class="grid-2" style="margin-top:12px">
-      <div><h3 class="ptitle">Pedidos que cumplen la regla para saldar <span class="sub">· servidos al 95 % o más y sin movimiento en 15 días</span></h3>
+  const det = !estado.verCargas ? '' : `<div class="grid-2" style="margin-top:12px">
+      <div><h3 class="ptitle">Pedidos que cumplen la regla para saldar</h3>
         ${tabla(['Pedido', ['Servido', 1], ['Pendiente (uds)', 1], ['Sin movimiento desde', 1]], SALDAR.map(([p, sv, pd, f]) => [`<b>${p}</b>`, sv + ' %', pd, f]))}
-        <div class="sub" style="margin-top:4px">Y 4 pedidos más.</div>
-        <div class="row" style="margin-top:8px"><button class="btn small primary" data-saldar ${estado.saldar ? 'disabled' : ''}>${estado.saldar ? 'Propuesta enviada a Mónica ✓' : 'Proponer los 9 a Mónica'}</button><span class="sub">Los valida el viernes 4</span></div></div>
-      <div><h3 class="ptitle">Cargas</h3>
-        <div class="row" style="margin-top:8px">${ok('Vinculadas al día')}${ojo('2 avisos')}</div>
+        <div class="sub" style="margin-top:4px">Y 4 pedidos más.</div></div>
+      <div><h3 class="ptitle">Avisos de cargas</h3>
         ${tabla(['Carga', 'Aviso'], [['C-8812', 'Vinculada al pedido 61688 con 1.200 uds más de las pendientes'], ['C-8820', 'Pedido 61711 sin fecha confirmada']])}
-        <div class="sub" style="margin-top:4px">Los resuelve Mónica; aquí solo para que lo sepas.</div></div>
-    </div></section>`;
+        <div class="sub" style="margin-top:4px">Los resuelve Mónica; aquí solo para que lo sepas.</div></div></div>`;
+  return `<section class="card pad" id="blk-cargas">${rhead('R15 · R16', 'Cargas y pedidos para saldar', 'Los lleva Mónica Gordillo: vincular cargas (R15) y saldar (R16) · tú propones qué pedidos se saldan con la regla común')}
+    <div class="between" style="margin-top:10px"><div style="font-size:13px"><b>9 pedidos</b> cumplen la regla para saldar <span class="sub">(servidos al 95 % o más y sin movimiento en 15 días; Mónica los valida el viernes 4)</span> · <b>2 avisos</b> de cargas</div>
+      <div class="row"><button class="btn small primary" data-saldar ${estado.saldar ? 'disabled' : ''}>${estado.saldar ? 'Propuesta enviada a Mónica ✓' : 'Proponer los 9 a Mónica'}</button><button class="lnk" data-vercargas>${estado.verCargas ? 'Ocultar detalle' : 'Ver detalle'}</button></div></div>${det}</section>`;
 }
 function vistaPlan(f) {
   const bloque = { R08: 'blk-temporales', R09: 'blk-capacidad', R10: 'blk-capacidad', R11: 'blk-stock', R12: 'blk-segmentos', R13: 'blk-fechas', R14: 'blk-fechas', R15: 'blk-cargas', R16: 'blk-cargas' };
@@ -1421,6 +1469,10 @@ function bindPlan(c) {
   on('[data-ver11]', () => { estado.ver11 = !estado.ver11; quietoG('blk-fechas'); });
   on('[data-sinrot]', () => { estado.sinRot = true; quietoG('blk-stock'); });
   on('[data-saldar]', () => { estado.saldar = true; quietoG('blk-cargas'); });
+  on('[data-vercargas]', () => { estado.verCargas = !estado.verCargas; quietoG('blk-cargas'); });
+  on('[data-verseg]', () => { estado.verSeg = true; quietoG('blk-segmentos'); });
+  on('[data-capm]', b => { estado.capModo = b.dataset.capm; quietoG('blk-capacidad'); });
+  on('[data-capv]', b => { estado.capVista = b.dataset.capv; quietoG('blk-capacidad'); });
 }
 
 function vistaPrevision(f) {

@@ -223,6 +223,11 @@ td .lnk { white-space: nowrap; }
 .checks { display: grid; gap: 6px; margin-top: 8px; }
 .chk { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 12.5px; }
 @media (max-width: 600px) { .chk { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+/* seguimiento */
+.fase-blk.kpi4 { grid-template-columns: minmax(0, 1fr); }
+.fase-blk.kpi4 .kpi-col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1100px) { .fase-blk.kpi4 .kpi-col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .fase-blk.kpi4 .kpi-col { grid-template-columns: minmax(0, 1fr); } }
 /* liberación */
 tr.hecha td { opacity: .6; }
 /* necesidades */
@@ -498,13 +503,13 @@ const ITEMS = [
     acts: [['Aprobar propuesta', 'ok', 'Aprobado: Termo 1 reprogramado y Juan Manuel avisado.'], ['Rechazar', 'no', 'Rechazado: Termo 1 espera al molde.']], efecto: 'molde' },
   { id: 's1', fase: 'seg', tipo: 'servicio', fuente: 'ACC-11 · Pedidos en riesgo', resp: 'R28', plazo: 'Hoy', nivel: 'hoy',
     titulo: '5 pedidos van a llegar tarde esta semana',
-    ctx: '2 se recuperan adelantando órdenes en Termo 3. Los otros 3 necesitan nueva fecha: el sistema la calcula y Mónica avisa al cliente antes de que venza (R29).',
+    ctx: '2 se recuperan moviendo órdenes en Termo 3 y Termo 4. Los otros 3 necesitan nueva fecha: el sistema la calcula y Mónica avisa al cliente antes de que venza (R29).',
     prop: '<b>Propuesta:</b> recuperar los 2 y pasar los 3 a Mónica con la nueva fecha.',
     imp: [['2 recuperables', 't-green'], ['3 con nueva fecha', 't-amber']],
-    acts: [['Hacer las dos cosas', 'ok', 'Hecho: 2 pedidos recuperados en Termo 3 y 3 nuevas fechas enviadas a Mónica.'], ['Ver los 5', 'ver']], efecto: 'riesgo' },
+    acts: [['Hacer las dos cosas', 'ok', 'Hecho: 2 pedidos recuperados en Termo 3 y Termo 4 y 3 nuevas fechas enviadas a Mónica.'], ['Ver los 5', 'ver']], efecto: 'riesgo' },
   { id: 'q1', fase: 'seg', tipo: 'dato', fuente: 'Calidad del dato · partes de producción', resp: 'R27', plazo: 'Hoy', nivel: 'hoy',
     titulo: '4 paradas de ayer sin clasificar (3,5 h)',
-    ctx: 'Termo 3 y Termo 6, turno de noche. Sin su clase no cuentan en los KPIs de paradas ni de cambios.',
+    ctx: 'Termo 3 y Termo 5, turno de noche. Sin su clase no cuentan en los KPIs de paradas ni de cambios.',
     prop: '<b>Propuesta:</b> pedir a los jefes de turno que las clasifiquen antes de que acabe el turno de tarde.',
     imp: [['3,5 h sin clase', 't-amber']],
     acts: [['Avisar a los jefes de turno', 'ok', 'Avisados: las 4 paradas quedan pendientes de clasificar en el parte.'], ['Ver las paradas', 'ver']], efecto: 'dato' },
@@ -547,7 +552,7 @@ const COMPROMISOS = [
   ['Jue 3', 'Publicar los temporales de enero', 'R08', 'plan', ['Automático', 't-teal']],
   ['Vie 4', 'Publicar el programa de la semana 50', 'R21', 'prog', ['Preparada', 't-green'], 's50'],
   ['Lun 7<br>12:00', 'Revisión de capacidad con Manuel Castro', 'R09', 'plan', ['Preparada', 't-green']],
-  ['Jue 10', 'Analizar los atrasos de noviembre', 'R30', 'seg', ['En curso', 't-amber']],
+  ['Jue 10', 'Analizar los atrasos de noviembre', 'R30', 'seg', ['En curso', 't-amber'], 'r30'],
   ['31 dic', 'Recalcular ABC/XYZ y estrategias', 'R12', 'plan', ['En plazo', 't-grey']],
 ];
 const CONV = [
@@ -599,7 +604,7 @@ const AGENDA_RESP = [
   [2, 'R02', 'Cerrar la previsión de enero', 'prev', ['6 materiales sin cargar', 't-amber'], 'cierre'],
   [2, 'R08', 'Publicar los temporales de enero', 'plan', ['Tras el cierre', 't-teal'], 'temporales'],
   ...[3, 10, 17, 24].map((d, n) => [d, 'R21', `Publicar el programa de la semana ${50 + n}`, 'prog', n === 0 ? ['Propuesta lista', 't-green'] : ['En plazo', 't-grey'], n === 0 ? 's50' : null]),
-  [9, 'R30', 'Entregar el análisis de atrasos de noviembre', 'seg', ['En curso', 't-amber']],
+  [9, 'R30', 'Entregar el análisis de atrasos de noviembre', 'seg', ['En curso', 't-amber'], 'r30'],
   [30, 'R12', 'Recalcular ABC/XYZ y estrategias', 'plan', ['En plazo', 't-grey']],
 ];
 const DIASEM = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -634,6 +639,8 @@ const KPIS = {
   seg: [
     { nom: 'kg servidos a tiempo', uni: '%', d: 1, mas: true, base: 65.9, obj: 79.2, serie: [63.1, 61.8, 64.5, 66.2, 68.0, 70.4], pp: true },
     { nom: 'Atrasos con causa asignada', uni: '%', d: 0, mas: true, base: null, obj: 100, serie: [null, null, null, 70, 85, null], pp: true, nota: 'Se calcula al cerrar el mes' },
+    { nom: 'Atrasos avisados al cliente antes de que venzan', uni: '%', d: 0, mas: true, base: null, obj: 100, serie: [null, null, null, 58, 66, 74], pp: true, nota: 'Desde octubre · los avisa Mónica por O2C' },
+    { nom: 'Partes de turno cerrados con todo clasificado', uni: '%', d: 0, mas: true, base: null, obj: 100, serie: [null, null, null, 81, 88, 92], pp: true, nota: 'Paradas y cambios con su clase al cierre del turno' },
   ],
 };
 
@@ -733,7 +740,7 @@ function bindItems(root) {
   root.querySelectorAll('button[data-undo]').forEach(b => b.onclick = () => {
     const it = ITEMS.find(x => x.id === b.dataset.undo);
     delete estado.hechos[it.id]; if (it.efecto) estado[it.efecto] = false;
-    if (it.id === 'f1') estado.f11 = false; if (it.id === 'c1') estado.escPropuesto = false; pintar();
+    if (it.id === 'f1') estado.f11 = false; if (it.id === 'c1') estado.escPropuesto = false; if (it.id === 's1') estado.rdec = {}; pintar();
   });
 }
 
@@ -1192,6 +1199,7 @@ function decidir(m, mat, valor) {
 function sincronizarPrev(id, tipo) {   // si se aprueba desde «Mi día», la tabla queda igual
   if (id === 'f1' && tipo === 'ok') estado.f11 = true;
   if (id === 'c1' && tipo === 'ok') estado.escPropuesto = true;
+  if (id === 's1' && tipo === 'ok') RIESGO.forEach(r => { if (!estado.rdec[r[0]]) estado.rdec[r[0]] = r[5] ? 'rec' : 'fecha'; });
   if (id !== 'p1') return;
   PROP['2026_12'].forEach(([mat, vig, c]) => { if (!estado.dec['2026_12|' + mat]) estado.dec['2026_12|' + mat] = { valor: tipo === 'ok' ? vig + c : vig, origen: tipo === 'ok' ? 'Comercial' : 'sin cambio' }; });
 }
@@ -1882,6 +1890,127 @@ function bindLib(c) {
   on('[data-r25deshacer]', () => { estado.r25 = {}; quietoG('blk-lib'); });
 }
 
+// ================================================================ pestaña Seguimiento, por responsabilidad
+// R28 · R29 · pedidos en riesgo (ACC-11): [pedido, sector, t, fecha confirmada, causa, cómo se recupera (null = no se puede), nueva fecha, por qué]
+const RIESGO = [
+  ['61695', 'Proteína', 5, 'Mié 2', 'Secuencia y urgencias', null, 'Jue 3', 'Se movió por la urgencia del lunes y no cabe antes'],
+  ['61655', 'Proteína', 18, 'Jue 3', 'Material, bobina y molde', 'Adelantar 6 h su orden en Termo 3, detrás de la OF-4405', 'Vie 4', 'Su orden en Termo 2 depende de la bobina de E1'],
+  ['61688', 'Industria', 9, 'Jue 3', 'Material, bobina y molde', null, 'Lun 7', 'El molde M-131 está en mantenimiento'],
+  ['61702', 'Agricultura', 22, 'Vie 4', 'Capacidad', 'Partir la orden: 10 t en Termo 4 el jueves', 'Lun 7', 'Termo 2 no llega con toda la Cesta 500 g'],
+  ['61711', 'Agricultura', 7, 'Vie 4', 'Material, bobina y molde', null, 'Mar 8', 'La bobina negra de E2 va justa'],
+];
+const SEMANA_T = 210;   // t con fecha confirmada esta semana
+// R30 · atrasos de noviembre (ACC-10)
+const CAUSAS_NOV = [['Secuencia y urgencias', 14], ['Material, bobina y molde', 13], ['Capacidad', 9], ['Previsión', 8], ['Logística', 5], ['Cambio del cliente', 3]];
+const SIN_CAUSA = [ // pedido, sector, días tarde, t, causa que propone ACC-10 (null = no la encuentra), por qué
+  ['61520', 'Proteína', 2, 6, 'Material, bobina y molde', 'La orden esperó 5 h a la bobina de E1 (parte del 12/11)'],
+  ['61533', 'Agricultura', 1, 12, 'Secuencia y urgencias', 'Se movió por la urgencia 61540'],
+  ['61547', 'Industria', 3, 4, 'Capacidad', 'Termo 2 estuvo al 101 % esa semana'],
+  ['61551', 'Agricultura', 1, 9, 'Previsión', 'El pedido fue un 40 % mayor que la previsión del mes'],
+  ['61562', 'Proteína', 2, 7, 'Material, bobina y molde', 'Faltaron cajas 600×400 el 19/11'],
+  ['61570', 'Agricultura', 4, 15, 'Logística', 'Salió de fábrica a tiempo y el camión llegó tarde'],
+  ['61583', 'Industria', 1, 3, 'Cambio del cliente', 'El cliente cambió la cantidad el día antes'],
+  ['61591', 'Proteína', 2, 5, 'Secuencia y urgencias', 'El cambio de molde esperó a un maquinista'],
+  ['61604', 'Agricultura', 1, 8, null, 'ACC-10 no encuentra la causa: revisarlo con Mónica'],
+];
+const ACCIONES = { // acción propuesta para cada causa principal: [acción, responsable, fecha]
+  'Secuencia y urgencias': ['Cerrar las reglas de prioridad de urgencias (R22) con Manuel Castro y Comercial', 'Victoriano Pérez', '18/12'],
+  'Material, bobina y molde': ['Fijar con producción la cobertura mínima de bobina de INT-05 y confirmar los moldes en R25', 'Victoriano y Juan Manuel', '15/12'],
+  'Capacidad': ['Decidir los turnos de enero con la carga teórica (R09 · R10)', 'Manuel Castro', '07/12'],
+};
+// R27 · partes con algo pendiente
+const PARTES = [['Lun 30 · noche', 'Termo 3', '3 paradas sin clase', '2,5 h'], ['Lun 30 · noche', 'Termo 5', '1 parada sin clase', '1,0 h'], ['Lun 30 · tarde', 'Termo 2', '1 cambio sin tipo (molde o altura)', '1,2 h']];
+Object.assign(estado, { rdec: {}, cdec: {}, adec: {} });
+const tardeT = () => RIESGO.reduce((a, r) => a + (estado.rdec[r[0]] === 'rec' ? 0 : r[2]), 0);
+const conCausa = () => 52 + Object.keys(estado.cdec).length;
+
+function blqRiesgo() {
+  const filas = RIESGO.map(([p, sec, t, fc, causa, rec, nf, por]) => {
+    const d = estado.rdec[p];
+    const acc = d === 'rec' ? `${ok('recuperado')} <button class="lnk" data-rdeshacer="${p}">Deshacer</button><div class="sub">${rec}</div>`
+      : d === 'fecha' ? `${pill(`Mónica avisa: nueva fecha ${nf}`, 't-blue')} <button class="lnk" data-rdeshacer="${p}">Deshacer</button><div class="sub">Tiene hasta el ${fc.toLowerCase()} para avisar (R29)</div>`
+      : `<div class="row" style="gap:4px">${rec ? `<button class="btn small primary" data-rdec="${p}" data-v="rec">Recuperar</button>` : ''}<button class="btn small ${rec ? '' : 'primary'}" data-rdec="${p}" data-v="fecha">Nueva fecha ${nf} a Mónica</button></div>`;
+    return [`<b>${p}</b><div class="sub">${sec} · ${t} t</div>`, fc, `${causa}<div class="sub">${por}</div>`, rec ? `<b>Recuperable</b><div class="sub">${rec}</div>` : `<span class="sub">No se puede recuperar: nueva fecha ${nf}</span>`, acc];
+  });
+  const n = RIESGO.filter(r => !estado.rdec[r[0]]).length, tt = tardeT(), serv = Math.round((SEMANA_T - tt) / SEMANA_T * 100);
+  const logist = tabla(['Pedido', 'Qué', 'Cómo se ha resuelto'], [['61840', 'Sale con stock', 'Carga adelantada al jueves'], ['61822', 'El cliente lo pide 2 días antes', 'Ruta compartida, sin coste extra'], ['61797', 'Entrega urgente', 'Camión dedicado']]);
+  return `<section class="card pad" id="blk-riesgo">${rhead('R28 · R29', 'Pedidos en riesgo de llegar tarde', 'Tú recuperas lo que se pueda del informe diario (R28) · Mónica avisa al cliente con la nueva fecha antes de que venza (R29) · ACC-11 lo calcula cada mañana',
+      n ? ojo(pl(n, 'por decidir hoy', 'por decidir hoy')) : ok('Al día'))}
+    <div class="mini3" style="margin-top:12px"><div><b>${pl(RIESGO.length, 'pedido', 'pedidos')}</b><span>en riesgo esta semana · ${RIESGO.reduce((a, r) => a + r[2], 0)} t</span></div>
+      <div><b>${tt} t</b><span>llegarán tarde con lo decidido</span></div><div><b>${serv} %</b><span>de los kg de la semana a tiempo · objetivo 79 %</span></div></div>
+    ${tabla(['Pedido', 'Fecha confirmada', 'Causa', 'Qué propone ACC-11', ''], filas)}
+    <h3 class="ptitle" style="margin-top:14px">Urgencias de logística · INT-06 <span class="sub">· las gestiona Mónica en O2C; aquí solo para que lo sepas</span></h3>${logist}</section>`;
+}
+function blqDato() {
+  const sinSeg = SEGS.filter(r => r[2] === 'sin segmento' && !estado.sdec[r[0]]).length;
+  const otros = tabla(['Qué falta', ['Cuántos', 1], 'Quién', ''], [
+    ['Materiales sin segmento ni estrategia', String(sinSeg), 'Tú (R12, Plan maestro)', sinSeg ? ojo('pendiente') : ok('al día')],
+    ['Pedidos sin fecha confirmada', '2', 'Mónica (R14)', ojo('pendiente')],
+    ['Agotados sin motivo', '0', 'Mónica (R07)', ok('al día')]]);
+  return `<section class="card pad" id="blk-dato">${rhead('R27', 'Calidad del dato', 'Los jefes de turno cierran el parte con cada parada y cada cambio clasificados (R27) · sin eso, los KPIs de paradas, cambios y servicio no son fiables')}
+    <div class="grid-2" style="margin-top:12px">
+      <div><h3 class="ptitle">Partes de turno con algo pendiente</h3>${tabla(['Turno', 'Línea', 'Qué falta', ['Horas', 1]], PARTES)}</div>
+      <div><h3 class="ptitle">Otros datos que faltan</h3>${otros}</div></div>
+    <div class="items" style="margin-top:12px">${tarjeta(ITEMS.find(i => i.id === 'q1'))}</div></section>`;
+}
+function blqAtrasos() {
+  const asign = {}; Object.values(estado.cdec).forEach(c => { asign[c] = (asign[c] || 0) + 1; });
+  const causas = CAUSAS_NOV.map(([c, n]) => [c, n + (asign[c] || 0)]).sort((a, b) => b[1] - a[1]);
+  const sin = SIN_CAUSA.length - Object.keys(estado.cdec).length, max = Math.max(...causas.map(c => c[1]), sin);
+  const barras = [...causas, ['Sin causa todavía', sin]].map(([c, n]) => `<div class="hb" title="${c}: ${n} atrasos"><span>${c}</span><div class="tr"><i class="${c.startsWith('Sin') ? 'gris' : ''}" style="width:${n / max * 100}%"></i></div><b class="mono">${n}</b></div>`).join('');
+  const opc = CAUSAS_NOV.map(c => c[0]);
+  const filas = SIN_CAUSA.map(([p, sec, dias, t, prop, por]) => {
+    const d = estado.cdec[p], idC = 'ca-' + p;
+    return [`<b>${p}</b><div class="sub">${sec} · ${t} t · ${dias} ${dias === 1 ? 'día' : 'días'} tarde</div>`, `${prop ? `<b>${prop}</b>` : ojo('sin propuesta')}<div class="sub">${por}</div>`,
+      d ? `${ok(d)} <button class="lnk" data-cdeshacer="${p}">Deshacer</button>`
+        : `<div class="row" style="gap:4px"><select class="pin" id="${idC}" style="width:210px;text-align:left" aria-label="Causa del pedido ${p}">${prop ? '' : '<option value="">Elige la causa…</option>'}${opc.map(o => `<option ${o === prop ? 'selected' : ''}>${o}</option>`).join('')}</select><button class="btn small primary" data-casig="${p}">Asignar</button></div>`];
+  });
+  const top = causas.slice(0, 3).map(([c, n]) => { const [a, r, f] = ACCIONES[c] || ['Por definir', '—', '—'];
+    return [`<b>${c}</b><div class="sub">${n} atrasos</div>`, a, r, f, estado.adec[c] ? `${ok('acordada')} <button class="lnk" data-adeshacer="${c}">Deshacer</button>` : `<button class="btn small" data-aacep="${c}">Aceptar</button>`]; });
+  const pendProp = SIN_CAUSA.filter(r => r[4] && !estado.cdec[r[0]]).length, nAcc = causas.slice(0, 3).filter(c => estado.adec[c[0]]).length;
+  const envio = estado.r30 ? `<div class="row">${ok('Análisis enviado a la revisión del jueves 10')}<button class="lnk" data-r30deshacer>Deshacer</button></div>`
+    : estado.confR30 ? `<div class="aviso cong"><b>Antes de enviar:</b> ${sin ? pl(sin, 'atraso sigue sin causa', 'atrasos siguen sin causa') : ''}${sin && nAcc < 3 ? ' y ' : ''}${nAcc < 3 ? pl(3 - nAcc, 'causa principal sin acción acordada', 'causas principales sin acción acordada') : ''}. ¿Lo envías igualmente?
+        <div class="row" style="margin-top:6px"><button class="btn small primary" data-r30si>Enviar igualmente</button><button class="btn small" data-r30no>Cancelar</button></div></div>`
+    : `<div class="row"><button class="btn small primary" data-r30>Enviar el análisis a la revisión</button><span class="sub">Revisión de atrasos el jueves 10 a las 10:00 · Comercial y Producción</span></div>`;
+  return `<section class="card pad" id="blk-atrasos">${rhead('R30', 'Atrasos de noviembre por causa', 'Tú clasificas cada atraso y cierras una acción con responsable y fecha para cada causa principal (R30) · ACC-10 propone la causa',
+      estado.r30 ? ok('Enviado') : ojo(`${conCausa()} de 61 con causa · jueves 10`))}
+    <div class="dos" style="margin-top:12px"><div><h3 class="ptitle">61 atrasos en noviembre</h3><div style="margin-top:8px">${barras}</div></div>
+      <div><h3 class="ptitle">Acción para cada causa principal</h3>${tabla(['Causa', 'Acción propuesta', 'Responsable', 'Fecha', ''], top)}</div></div>
+    <div class="between" style="margin-top:14px"><h3 class="ptitle">Atrasos sin causa · ${sin}</h3>
+      ${pendProp > 1 ? `<button class="btn small" data-cbulk>Aceptar las ${pendProp} propuestas de ACC-10</button>` : ''}</div>
+    ${sin || Object.keys(estado.cdec).length ? tabla(['Pedido', 'Causa que propone ACC-10', 'Causa que asignas'], filas) : ''}
+    <div style="margin-top:12px">${envio}</div></section>`;
+}
+function vistaSeg(f) {
+  KPIS.seg[1].serie[4] = Math.round(conCausa() / 61 * 100);
+  const bloque = { R27: 'blk-dato', R28: 'blk-riesgo', R29: 'blk-riesgo', R30: 'blk-atrasos' };
+  const nR = RIESGO.filter(r => !estado.rdec[r[0]]).length, nF = RIESGO.filter(r => estado.rdec[r[0]] === 'fecha').length;
+  const sem = { R27: estado.dato ? 'Avisados · 5 pendientes en los partes' : '5 pendientes en los partes de ayer', R28: nR ? pl(nR, 'pedido por decidir hoy', 'pedidos por decidir hoy') : 'Al día',
+    R29: nF ? pl(nF, 'nueva fecha por avisar', 'nuevas fechas por avisar') : 'Nada que avisar todavía', R30: estado.r30 ? 'Enviado a la revisión' : `Jueves 10 · ${conCausa()} de 61 con causa` };
+  const indice = RESP.filter(r => r[0] === 'seg').map(([, c, q, who, st]) => ({ cls: who === YO ? 'tu' : '',
+    celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, sem[c] || st, `<button class="lnk" data-scroll="${bloque[c]}">Ver ›</button>`] }));
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo || f.nom}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
+      <div class="fase-blk kpi4"><div>${tabla(['', 'Responsabilidad', 'Responsable', 'Esta semana', ''], indice)}</div>${kpisDe('seg')}</div></section>
+    ${blqRiesgo()}${blqDato()}${blqAtrasos()}`;
+}
+function bindSeg(c) {
+  const on = (sel, fn) => c.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  const s1 = () => { if (RIESGO.every(r => estado.rdec[r[0]])) { estado.hechos.s1 = estado.hechos.s1 || 'Resuelto en Seguimiento: pedidos recuperados y nuevas fechas enviadas a Mónica.'; estado.riesgo = true; } else { delete estado.hechos.s1; estado.riesgo = false; } };
+  on('[data-rdec]', b => { estado.rdec[b.dataset.rdec] = b.dataset.v; s1(); quietoG('blk-riesgo'); });
+  on('[data-rdeshacer]', b => { delete estado.rdec[b.dataset.rdeshacer]; s1(); quietoG('blk-riesgo'); });
+  on('[data-casig]', b => { const v = document.getElementById('ca-' + b.dataset.casig).value; if (!v) return; estado.cdec[b.dataset.casig] = v; quietoG('blk-atrasos'); });
+  on('[data-cdeshacer]', b => { delete estado.cdec[b.dataset.cdeshacer]; quietoG('blk-atrasos'); });
+  on('[data-cbulk]', () => { SIN_CAUSA.forEach(r => { if (r[4] && !estado.cdec[r[0]]) estado.cdec[r[0]] = r[4]; }); quietoG('blk-atrasos'); });
+  on('[data-aacep]', b => { estado.adec[b.dataset.aacep] = true; quietoG('blk-atrasos'); });
+  on('[data-adeshacer]', b => { delete estado.adec[b.dataset.adeshacer]; quietoG('blk-atrasos'); });
+  const listo = () => SIN_CAUSA.length === Object.keys(estado.cdec).length && Object.keys(ACCIONES).every(k => estado.adec[k]);
+  on('[data-r30]', () => { if (listo()) estado.r30 = true; else estado.confR30 = true; quietoG('blk-atrasos'); });
+  on('[data-r30si]', () => { estado.r30 = true; estado.confR30 = false; quietoG('blk-atrasos'); });
+  on('[data-r30no]', () => { estado.confR30 = false; quietoG('blk-atrasos'); });
+  on('[data-r30deshacer]', () => { estado.r30 = false; quietoG('blk-atrasos'); });
+}
+
 function vistaPrevision(f) {
   const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
   const pendDic = PROP['2026_12'].filter(r => !estado.dec['2026_12|' + r[0]]).length;
@@ -1929,6 +2058,7 @@ function vistaFase(f) {
   if (f.id === 'nec') return vistaNec(f);
   if (f.id === 'prog') return vistaProg(f);
   if (f.id === 'lib') return vistaLib(f);
+  if (f.id === 'seg') return vistaSeg(f);
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
   return `${procesos()}
     <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
@@ -1941,7 +2071,7 @@ function pintar() {
   pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
-  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c); bindProg(c); bindLib(c);
+  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c); bindProg(c); bindLib(c); bindSeg(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
   c.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { estado.horizonte = +b.dataset.hz; pintar(); });
   c.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { estado.respondiendo = +b.dataset.resp; pintar(); const i = c.querySelector('form.resp input'); if (i) i.focus(); });

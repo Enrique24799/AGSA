@@ -223,6 +223,8 @@ td .lnk { white-space: nowrap; }
 .checks { display: grid; gap: 6px; margin-top: 8px; }
 .chk { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 12.5px; }
 @media (max-width: 600px) { .chk { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+/* liberación */
+tr.hecha td { opacity: .6; }
 /* necesidades */
 .mini3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
 .mini3 > div { display: grid; gap: 2px; font-size: 12px; color: var(--ink-2); }
@@ -627,6 +629,7 @@ const KPIS = {
   ],
   lib: [
     { nom: 'Órdenes que arrancan con todo listo', uni: '%', d: 0, mas: true, base: null, obj: 98, serie: [88, 87, 90, 89, 91, 89], pp: true, nota: 'Bobina, material, molde y personas' },
+    { nom: 'Horas de termo perdidas en la liberación', uni: 'h/semana', d: 1, mas: false, base: 4.9, obj: 2.5, serie: [5.6, 5.1, 5.3, 4.4, 3.9, 3.2], nota: 'Molde no listo, carretillero y espera de personal' },
   ],
   seg: [
     { nom: 'kg servidos a tiempo', uni: '%', d: 1, mas: true, base: 65.9, obj: 79.2, serie: [63.1, 61.8, 64.5, 66.2, 68.0, 70.4], pp: true },
@@ -1776,6 +1779,109 @@ function bindProg(c) {
   on('[data-tbulk]', () => { TIEMPOS.forEach(t => { estado.tdec[t[0]] = true; }); quietoG('blk-tiempos'); });
 }
 
+// ================================================================ pestaña Liberación, por responsabilidad
+// horas desde el martes 1 a las 06:00, como el programa
+const horaTxt = h => { const a = 6 + h, d = Math.floor(a / 24), hh = Math.floor(a % 24), mm = Math.round((a % 1) * 60);
+  return `${['Hoy', 'Mié', 'Jue', 'Vie'][d]} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
+const PREAVISO = 2;   // se libera como tarde 2 h antes del arranque, para que el carretillero abastezca la línea
+// órdenes que arrancan hasta mañana a media tarde: [orden, línea, producto, arranque (h), {b bobina, m material, mo molde, p personas}]
+function ordenesLib() {
+  const R = estado.bobina
+    ? [['OF-4425', 'Termo 2', 'Cesta 500 g', 9.5, { b: 'ok', m: 'ok', mo: 'ok', p: 'ok' }], ['OF-4418', 'Termo 2', 'Cesta 500 g', 32.5, { b: 'ok', m: 'ok', mo: 'ok', p: 'ok' }]]
+    : [['OF-4418', 'Termo 2', 'Cesta 500 g', 8.5, { b: 'mal', m: 'ok', mo: 'ok', p: 'ok' }]];
+  R.push(['OF-4427', 'Termo 6', 'Tarrina 500 g', 20, { b: 'ok', m: 'ok', mo: 'ok', p: 'ok' }]);
+  R.push(['OF-4430', 'Termo 1', 'Tarrina 500 g', estado.molde ? 28 : 22, { b: 'ok', m: 'ok', mo: estado.molde ? 'ok' : 'mal', p: 'ok' }]);
+  R.push(['OF-4428', 'Termo 4', 'Cesta 500 g', 30, { b: 'ok', m: 'conf', mo: 'ok', p: 'conf' }]);
+  R.push(['OF-4421', 'Termo 3', 'Bandeja 2C', 31, { b: estado.extrusion ? 'ok' : 'ojo', m: 'conf', mo: 'ok', p: 'ok' }]);
+  return R.sort((a, b) => a[3] - b[3]);
+}
+const TXT_LIB = {
+  b: { ok: 'lista', mal: 'no llega: lista a las 21:00', ojo: '4 h de margen' },
+  m: { ok: 'en línea', conf: 'sin confirmar' },
+  mo: { ok: 'confirmado', mal: 'en mantenimiento hasta las 06:00' },
+  p: { ok: 'sí', conf: 'coincide con el cambio de Termo 5' },
+};
+const listaLib = o => Object.values(o[4]).every(v => v === 'ok');
+const pendR25 = () => ordenesLib().flatMap(o => ['m', 'p'].filter(k => o[4][k] === 'conf').map(k => o[0] + '|' + k));
+Object.assign(estado, { r25: {} });
+// avance de las órdenes en marcha: [línea, orden, inicio h, fin plan h, ritmo frente al maestro, nota]
+const AVANCE = () => [
+  ['Termo 1', 'OF-4402 · Tarrina 1 kg', 0, estado.molde ? 24 : 18, 1, estado.molde ? 'Alargada hasta las 06:00 por el molde de la OF-4430' : ''],
+  ['Termo 2', 'OF-4410 · Cesta 500 g', 0, 8.5, .95, 'Va un 5 % lento: si sigue así, la orden siguiente arranca tarde'],
+  ['Termo 3', 'OF-4405 · Bandeja 2C', 0, 30, .99, ''],
+  ['Termo 4', 'OF-4412 · Cesta 250 g', 0, 26, 1, ''],
+  ['Termo 5', 'OF-4431 · Cesta 250 g', 0, 40, .9, 'Ciclo real 6,9 s y el maestro tiene 6,2 s (R24): la urgencia 61872 se retrasaría unas 4 h y sigue en fecha'],
+  ['Termo 6', 'OF-4407 · Tarrina 500 g', 0, 12, 1, 'Para a las 18:00: sin turno de noche'],
+];
+const PERDIDAS = [ // causa, diciembre hasta hoy, noviembre, media mensual 12 meses, quién lo evita
+  ['Molde no listo en la zona de cambio', 0, 5.1, 6.7, 'Juan Manuel (R25)'],
+  ['Falta de abastecimiento del carretillero', 0.4, 4.2, 5.6, 'Jefes de turno, con la orden liberada a tiempo (R26)'],
+  ['Espera de cambio por falta de personal', 1.2, 7.9, 8.7, 'Juan Manuel, con los cambios coordinados (R21)'],
+];
+
+function blqLiberar() {
+  const ords = ordenesLib(), pend = pendR25(), nPed = pend.filter(k => estado.r25[k]).length;
+  const celda = (o, k) => { const v = o[4][k], t = TXT_LIB[k][v], key = o[0] + '|' + k;
+    if (v === 'ok') return ok(t);
+    if (v === 'conf') return estado.r25[key] ? pill('pedida a Juan Manuel', 't-blue') : ojo(t);
+    const ir = k === 'b' ? ` <button class="lnk" data-ir="nec">Necesidades ›</button>` : k === 'mo' ? ` <button class="lnk" data-scroll="it-l1">Ver propuesta ›</button>` : '';
+    return (v === 'mal' ? mal(t) : ojo(t)) + ir; };
+  const filas = ords.map(o => {
+    const [of, l, pr, h] = o, limite = h - PREAVISO, queda = limite - AHORA, lib = estado.liberadas[of], lista = listaLib(o);
+    const plazo = `${horaTxt(h)}<div class="sub">liberar antes de las ${horaTxt(limite).slice(-5)} · ${queda < 0 ? '<span class="d-mal">vencido</span>' : `<span class="${queda < 6 && !lista && !lib ? 'd-mal' : ''}">en ${fmt(queda, queda < 10 ? 1 : 0)} h</span>`}</div>`;
+    const acc = lib ? `${ok('liberada')} <button class="lnk" data-libdeshacer="${of}">Deshacer</button>` : `<button class="btn small ${lista ? 'primary' : ''}" data-lib="${of}" ${lista ? '' : 'disabled'}>Liberar</button>`;
+    return { cls: lib ? 'hecha' : '', celdas: [`<b>${of}</b><div class="sub">${l} · ${pr}</div>`, plazo, celda(o, 'b'), celda(o, 'm'), celda(o, 'mo'), celda(o, 'p'), acc] };
+  });
+  const listas = ords.filter(o => listaLib(o) && !estado.liberadas[o[0]]);
+  const bloq = ords.filter(o => !listaLib(o) && !estado.liberadas[o[0]]).length;
+  return `<section class="card pad" id="blk-lib">${rhead('R25 · R26', 'Órdenes que arrancan hasta mañana a media tarde', 'Juan Manuel confirma el molde y el material en línea (R25) · tú liberas cada orden a máquina solo con todo confirmado (R26)',
+      `<div class="row">${listas.length ? ojo(pl(listas.length, 'lista para liberar', 'listas para liberar')) : ''}${bloq ? mal(pl(bloq, 'bloqueada', 'bloqueadas')) : ''}${!listas.length && !bloq ? ok('Todo liberado') : ''}</div>`)}
+    <div class="aviso" style="margin-top:10px">Se libera como tarde ${PREAVISO} h antes del arranque, para que el carretillero abastezca la línea. La bobina viene de INT-05 (Necesidades); el molde, el material en línea y las personas los confirma Juan Manuel.</div>
+    ${tabla(['Orden', 'Arranca', 'Bobina', 'Material en línea', 'Molde', 'Personas', ''], filas)}
+    <div class="between" style="margin-top:8px">
+      <div class="row">${pend.length - nPed ? `<button class="btn small" data-r25>Pedir a Juan Manuel las ${pend.length - nPed} confirmaciones</button>` : pend.length ? `<span class="sub">Pedidas a Juan Manuel: cuando las confirme, las órdenes quedan listas para liberar.</span> <button class="lnk" data-r25deshacer>Deshacer</button>` : ''}</div>
+      ${listas.length > 1 ? `<button class="btn small primary" data-liball>Liberar las ${listas.length} listas</button>` : ''}</div>
+    <h3 class="ptitle" style="margin-top:14px">Por decidir</h3><div class="items" style="margin-top:8px">${tarjeta(ITEMS.find(i => i.id === 'l1'))}</div></section>`;
+}
+function blqPlanta() {
+  const filas = AVANCE().map(([l, of, i, f, r, nota]) => {
+    const dur = f - i, hecho = Math.min(1, (AHORA - i) * r / dur), finPrev = i + dur / r, d = (finPrev - f) * 60;
+    const dTxt = Math.abs(d) < 5 ? '<span class="d-igual">en hora</span>' : `<span class="${d > 30 ? 'd-mal' : 'd-igual'}">+${d >= 60 ? fmt(d / 60, 1) + ' h' : Math.round(d) + ' min'}</span>`;
+    return [`<b>${l}</b><div class="sub">${of}</div>`, `<div class="mcell"><div class="cobb"><span style="width:${hecho * 100}%;background:var(--blue)"></span></div><span class="mono">${Math.round(hecho * 100)} %</span></div>`,
+      `<span class="mono">${Math.round(r * 100)} %</span>`, horaTxt(f), `${horaTxt(finPrev)}<div>${dTxt}</div>`, nota ? `<span class="sub">${nota}</span>` : ''];
+  });
+  return `<section class="card pad" id="blk-planta">${rhead('Planta', 'Cómo van las órdenes en marcha', 'De los partes de producción · martes 1 a las 08:12 · el ritmo compara las piezas por hora reales con el ciclo del maestro')}
+    <div class="row" style="margin-top:10px"><b>E1</b>${mal('parada')}<span class="sub">avería en el tornillo desde las 08:00 · vuelve hacia las 13:00 · INT-05 ya ha propuesto qué hacer con Termo 2</span></div>
+    <div class="row" style="margin-top:6px"><b>E2</b>${ok('en marcha')}<span class="sub">OF-E-890 · cristal para Termo 3</span></div>
+    ${tabla(['Línea · orden', 'Avance', ['Ritmo', 1], 'Fin según plan', 'Fin al ritmo actual', ''], filas)}</section>`;
+}
+function blqPerdidas() {
+  const filas = PERDIDAS.map(([c, dic, nov, med, quien]) => { const v = Math.round((nov - med) / med * 100);
+    return [c, fmt(dic, 1) + ' h', fmt(nov, 1) + ' h', fmt(med, 1) + ' h', v < 0 ? ok(`${v} %`) : ojo(`+${v} %`), `<span class="sub">${quien}</span>`]; });
+  const tN = PERDIDAS.reduce((a, r) => a + r[2], 0), tM = PERDIDAS.reduce((a, r) => a + r[3], 0);
+  return `<section class="card pad" id="blk-perdidas">${rhead('KPI', 'Horas de termo perdidas en la liberación', 'Paradas clasificadas en los partes (R27) · son las que evita una liberación bien hecha')}
+    ${tabla(['Causa', ['Diciembre', 1], ['Noviembre', 1], ['Media 12 meses', 1], ['Nov. frente a la media', 1], 'Quién lo evita'], filas)}
+    <div class="aviso" style="margin-top:8px">Noviembre: <b>${fmt(tN, 1)} h</b> frente a ${fmt(tM, 1)} h de media al mes. La mayor es la espera de personal en los cambios: se reduce si Programación no junta dos cambios con un solo maquinista (como el de Termo 4 y Termo 5 del miércoles).</div></section>`;
+}
+function vistaLib(f) {
+  const ords = ordenesLib(), listas = ords.filter(o => listaLib(o) && !estado.liberadas[o[0]]).length, bloq = ords.filter(o => !listaLib(o) && !estado.liberadas[o[0]]).length;
+  const pend = pendR25().filter(k => !estado.r25[k]).length + ords.filter(o => o[4].mo === 'mal').length;
+  const sem = { R25: pend ? pl(pend, 'confirmación pendiente', 'confirmaciones pendientes') : 'Todo confirmado o pedido', R26: `${pl(listas, 'lista', 'listas')} · ${pl(bloq, 'bloqueada', 'bloqueadas')}` };
+  const indice = RESP.filter(r => r[0] === 'lib').map(([, c, q, who, st]) => ({ cls: who === YO ? 'tu' : '',
+    celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, sem[c] || st, `<button class="lnk" data-scroll="blk-lib">Ver ›</button>`] }));
+  return `${procesos()}
+    <section class="card pad"><div class="eyebrow">P2R · ${f.largo || f.nom}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
+      <div class="fase-blk"><div>${tabla(['', 'Responsabilidad', 'Responsable', 'Ahora', ''], indice)}</div>${kpisDe('lib')}</div></section>
+    ${blqLiberar()}${blqPlanta()}${blqPerdidas()}`;
+}
+function bindLib(c) {
+  const on = (sel, fn) => c.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  on('[data-libdeshacer]', b => { delete estado.liberadas[b.dataset.libdeshacer]; quietoG('blk-lib'); });
+  on('[data-liball]', () => { ordenesLib().filter(listaLib).forEach(o => { estado.liberadas[o[0]] = true; }); quietoG('blk-lib'); });
+  on('[data-r25]', () => { pendR25().forEach(k => { estado.r25[k] = true; }); quietoG('blk-lib'); });
+  on('[data-r25deshacer]', () => { estado.r25 = {}; quietoG('blk-lib'); });
+}
+
 function vistaPrevision(f) {
   const bloque = { R01: 'blk-carga', R02: 'blk-carga', R03: 'blk-cambios', R04: 'blk-cambios', R05: 'blk-reunion', R06: 'blk-reunion', R07: 'blk-agotados' };
   const pendDic = PROP['2026_12'].filter(r => !estado.dec['2026_12|' + r[0]]).length;
@@ -1822,6 +1928,7 @@ function vistaFase(f) {
   if (f.id === 'plan') return vistaPlan(f);
   if (f.id === 'nec') return vistaNec(f);
   if (f.id === 'prog') return vistaProg(f);
+  if (f.id === 'lib') return vistaLib(f);
   const resp = RESP.filter(r => r[0] === f.id).map(([, c, q, who, s]) => ({ cls: who === YO ? 'tu' : '', celdas: [`<b>${c}</b>`, q, who === YO ? '<b>Tú</b>' : who, s] }));
   return `${procesos()}
     <section class="card pad"><div class="eyebrow">P2R · ${f.largo}</div><h2 style="font-size:18px;margin-top:4px">${f.nom}</h2><div class="sub">${f.que}</div>
@@ -1834,14 +1941,14 @@ function pintar() {
   pintarCabecera();
   const c = document.getElementById('contenido');
   c.innerHTML = estado.tab === 'hoy' ? vistaHoy() : vistaFase(fase(estado.tab));
-  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c); bindProg(c);
+  bindItems(c); bindTiles(c); bindGantt(c); bindPrev(c); bindPlan(c); bindNec(c); bindProg(c); bindLib(c);
   c.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
   c.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => { estado.horizonte = +b.dataset.hz; pintar(); });
   c.querySelectorAll('[data-resp]').forEach(b => b.onclick = () => { estado.respondiendo = +b.dataset.resp; pintar(); const i = c.querySelector('form.resp input'); if (i) i.focus(); });
   c.querySelectorAll('form.resp').forEach(f => f.onsubmit = e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); const n = +f.dataset.form;
     if (v) (estado.respuestas[n] = estado.respuestas[n] || []).push(v.replace(/</g, '&lt;')); estado.respondiendo = null; pintar(); });
   c.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  c.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { estado.liberadas[b.dataset.lib] = true; pintar(); });
+  c.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { estado.liberadas[b.dataset.lib] = true; document.getElementById('blk-lib') ? quietoG('blk-lib') : pintar(); });
   const pub = document.getElementById('pubS50'); if (pub) pub.onclick = () => { estado.s50 = true; pintar(); };
 }
 function irA(tab) {
